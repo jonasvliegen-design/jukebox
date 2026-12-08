@@ -146,7 +146,7 @@ let cur=load('jb.cur',null);
 /* ================= Spotify ================= */
 const S={
  cid:load('jb.cid',''),token:null,exp:0,refresh:load('jb.rt',null),dev:null,
- redirect:location.origin+location.pathname,
+ redirect:location.origin+location.pathname.replace(/index\.html$/,''),
  async api(p,o={}){if(Date.now()>this.exp-60000)await this.doRefresh();
   const r=await fetch('https://api.spotify.com/v1'+p,{...o,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'}});
   if(r.status===204||r.status===202)return null;const j=await r.json().catch(()=>null);
