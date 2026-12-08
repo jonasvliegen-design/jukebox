@@ -78,7 +78,7 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Jukebox</h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v3</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -94,6 +94,8 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
       <button id="pp" class="pri" aria-label="Afspelen of pauzeren">&#x23EF;&#xFE0E;</button>
       <button id="next" aria-label="Volgende">&#x23ED;&#xFE0E;</button>
     </div>
+    <div class="row" style="margin-top:10px"><button id="diag" class="x">Test verbinding</button><button id="diagCp" class="x" hidden>Kopieer resultaat</button></div>
+    <pre id="diagOut" hidden style="white-space:pre-wrap;background:#000;border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"></pre>
   </section>
 
   <details class="card" id="setup">
@@ -151,7 +153,7 @@ const S={
  async api(p,o={}){if(Date.now()>this.exp-60000)await this.doRefresh();
   const r=await fetch('https://api.spotify.com/v1'+p,{...o,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'}});
   if(r.status===204||r.status===202)return null;const j=await r.json().catch(()=>null);
-  if(!r.ok){const m=j?.error?.message||('Spotify '+r.status);throw new Error(r.status===404?'Geen actief toestel: open Spotify op je gsm':r.status===403?'Spotify weigert dit (Premium nodig?)':m)}return j},
+  if(!r.ok){const m=j?.error?.message||('Spotify '+r.status);this.lastErr=(o.method||'GET')+' '+p.split('?')[0]+' → '+r.status+' '+(j?.error?.reason||'')+' '+m;logLine(this.lastErr);throw new Error(r.status===404?'Geen actief toestel: open Spotify op je gsm':r.status===403?'Spotify weigert dit (Premium nodig?)':m)}return j},
  async login(){if(!this.cid){toast('Vul eerst je Client ID in');return}
   const v=b64(crypto.getRandomValues(new Uint8Array(48)));save('jb.v',v);
   const ch=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
@@ -181,7 +183,7 @@ const S={
   return {uri:it[0].uri,name:it[0].name,auto:true}},
  /* afspelen: eerst op een toestel uit de lijst, dan zonder toestel, anders Spotify-app openen */
  async start(body){
-  const d=await this.pickDev().catch(()=>null);
+  this.lastErr='';const d=await this.pickDev().catch(()=>null);
   if(d){try{await this.api('/me/player/play?device_id='+encodeURIComponent(d.id),{method:'PUT',body:body&&JSON.stringify(body)});return d}catch(e){}}
   try{await this.api('/me/player/play',{method:'PUT',body:body&&JSON.stringify(body)});return true}catch(e){return null}},
  openApp(uri){toast('Spotify gaat open: druk daar op afspelen. Daarna werken de tegels rechtstreeks.');
@@ -191,7 +193,7 @@ const S={
    if(!p){p=await this.autoPick(m);if(!p){toast('Geen playlist gevonden voor '+m.n);return}pins[id]=p;save(PK,pins)}
    cur=id;save('jb.cur',cur);drawTiles();
    const ok=await this.start({context_uri:p.uri});
-   if(!ok){this.openApp(p.uri);return}
+   if(!ok){if(this.lastErr&&!/404/.test(this.lastErr)){toast('Spotify-fout: '+this.lastErr);return}this.openApp(p.uri);return}
    const dq=ok.id?'&device_id='+encodeURIComponent(ok.id):'';
    this.api('/me/player/shuffle?state=true'+dq,{method:'PUT'}).catch(()=>{});
    toast(m.n+' speelt');setTimeout(()=>this.poll(),1200)
@@ -205,6 +207,18 @@ const S={
 };
 function b64(a){return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_active));$('devName').textContent=S.token?(d?d.name:'Geen toestel'):'Niet verbonden'}
+
+/* ================= diagnose ================= */
+const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
+async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
+ w('Versie v3, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
+ try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
+ try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
+ const d=S.dev;if(d){S.lastErr='';try{await S.api('/me/player/play?device_id='+encodeURIComponent(d.id),{method:'PUT'});w('Afspeeltest op '+d.name+': OK')}catch(e){w('Afspeeltest: FOUT '+(S.lastErr||e.message))}}
+ if(LOG.length)w('Laatste fouten:\n'+LOG.join('\n'))}
+$('diag').onclick=diag;
+$('diagCp').onclick=()=>{try{navigator.clipboard.writeText($('diagOut').textContent).then(()=>toast('Gekopieerd'),()=>toast('Selecteer de tekst en kopieer'))}catch(e){toast('Selecteer de tekst en kopieer')}};
 
 /* ================= autoscherm ================= */
 function drawTiles(){
