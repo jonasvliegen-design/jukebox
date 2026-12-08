@@ -17,7 +17,7 @@ VOICE: een jukebox voor in de auto: één tik, grote vlakken, niets om te lezen 
 IDEA: het druktoetsenpaneel van een jukebox: grote gekleurde mood-toetsen, daaronder de transportknoppen.
 PICTURE: het raster mood-tegels zelf, schermvullend op gsm.
 COLOUR and TYPE: altijd donker (auto, nacht); elke mood heeft één eigen kleur; Syne voor tegels, Inter voor tekst.
-LAYOUT: statusregel, tegels, bediening, nu-speelt; setup en SoundCloud ingeklapt eronder.
+LAYOUT: statusregel, tegels, bediening, nu-speelt; setup en  eronder.
 */
 :root{color-scheme:dark;--m:#2f6df6;--bg:#0e0f12;--card:#17191e;--ink:#f1f3f6;--mut:#9aa1ae;--line:#2a2d34}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -70,23 +70,19 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
 .pl b{font-size:14px;line-height:1.25}.pl small{color:var(--mut);font-weight:400}
 .hero{border-radius:18px;padding:22px;background:linear-gradient(135deg,#1db954,#127a37);color:#fff}
 .hero p{margin:6px 0 14px}
-.decks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.deck iframe{width:100%;height:166px;border:0;border-radius:10px;background:var(--line)}
-.deck.live{box-shadow:0 0 0 3px var(--m);border-radius:12px}
 .list{list-style:none;margin:10px 0 0;padding:0}
 .list li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list li.now span{font-weight:700;color:var(--m)}
 .x{min-height:40px;padding:0 12px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw;font-weight:600;z-index:9}
 .toast.on{opacity:1}
-@media(max-width:600px){.decks{grid-template-columns:minmax(0,1fr)}.map .r{grid-template-columns:90px minmax(0,1fr) auto}}
+@media(max-width:600px){.map .r{grid-template-columns:90px minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v6</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v7</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -120,27 +116,11 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
       <label class="mut">Kleur<input id="mC" type="color" value="#2f6df6" style="height:48px;padding:4px"></label>
       <label class="mut">Zoekterm voor playlists<input id="mQ" placeholder="bv. apres ski hits"></label>
       <label class="mut">Zoektermen voor songs mixen, gescheiden door komma's<input id="mTq" placeholder="bv. apres ski, schlager party"></label>
-      <label class="mut">Zoekterm voor SoundCloud<input id="mSc" placeholder="bv. apres ski mix"></label>
       <div class="row"><button class="pri" type="submit">Bewaren</button><button type="button" id="mCancel">Annuleren</button></div>
     </form>
     <div class="row" style="margin-top:10px"><button id="mAdd" class="pri">+ Mood toevoegen</button><button id="mReset" class="x">Standaardmoods terug</button></div>
   </details>
 
-  <details class="card" id="scBox">
-    <summary>SoundCloud-mixen (pc en Android)</summary>
-    <p class="mut" style="margin-top:0">Twee decks met echte crossfade. Op iPhone en CarPlay niet bruikbaar: Safari negeert het volume van ingesloten spelers en toont niets op het autoscherm.</p>
-    <div class="row"><label class="mut" for="scMood">Mood</label><select id="scMood" style="width:auto"></select>
-      <label class="mut" for="xs">Crossfade</label><select id="xs" style="width:auto"><option>4</option><option>8</option><option selected>12</option><option>20</option><option>30</option></select><span class="mut">sec</span></div>
-    <div class="decks" style="margin-top:10px">
-      <div class="deck" id="deckA"><iframe id="fA" allow="autoplay" title="Deck A"></iframe></div>
-      <div class="deck" id="deckB"><iframe id="fB" allow="autoplay" title="Deck B"></iframe></div>
-    </div>
-    <div class="row" style="margin-top:10px"><button class="pri" id="scPlay">▶ Start</button><button id="scMix">Mix nu</button>
-      <label class="row mut"><input type="checkbox" id="shuf" style="width:20px;min-height:20px"> Shuffle</label>
-      <label class="row mut"><input type="checkbox" id="auto" checked style="width:20px;min-height:20px"> Auto-mix</label></div>
-    <form id="addF" class="row" style="margin-top:10px"><input id="addU" placeholder="Plak een SoundCloud-link" inputmode="url" style="flex:1 1 220px"><button type="submit">Toevoegen</button><a class="btn" id="scSearch" target="_blank" rel="noopener">Zoek ↗</a></form>
-    <ul class="list" id="crate"></ul>
-  </details>
 </div>
 <div class="menu" id="menu" hidden><div class="sheet" role="dialog" aria-labelledby="menuT">
   <h2 id="menuT"></h2>
@@ -152,7 +132,6 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://w.soundcloud.com/player/api.js"></script>
 <script>
 {
 const DEF_MOODS=[
@@ -262,7 +241,7 @@ function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_activ
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v6, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v7, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -338,53 +317,9 @@ function render(){
  $('logout').onclick=()=>{S.token=null;S.refresh=null;S.dev=null;save('jb.rt',null);render()};
 }
 
-/* ================= SoundCloud-decks ================= */
-let crates=load('jb.crates',{}),scM=load('jb.mood','chill');if(!MD(scM))scM='chill';
-const crate=()=>crates[scM]||(crates[scM]=[]);
-function fillScMood(){if(!MOODS.find(m=>m.id===scM))scM=MOODS[0].id;$('scMood').innerHTML=MOODS.map(m=>`<option value="${m.id}" ${m.id===scM?'selected':''}>${esc(m.n)}</option>`).join('')}
-fillScMood();
-let idx=-1;
-$('scMood').onchange=()=>{scM=$('scMood').value;save('jb.mood',scM);idx=-1;renderCrate()};
-function renderCrate(){const c=crate();$('scSearch').href='https://soundcloud.com/search/sounds?q='+encodeURIComponent(MD(scM).sc);
- $('crate').innerHTML=c.length?c.map((it,i)=>`<li class="${i===idx?'now':''}"><span title="${esc(it.u)}">${esc(it.t||it.u.replace(/^https?:\/\/(www\.|m\.)?soundcloud\.com\//,''))}</span><button class="x" data-p="${i}">▶</button><button class="x" data-d="${i}" aria-label="Verwijder">✕</button></li>`).join('')
- :`<li class="mut">Nog niets voor ${esc(MD(scM).n)}. Zoek een mix, kopieer de link en plak hem hierboven.</li>`}
-$('addF').addEventListener('submit',e=>{e.preventDefault();const u=$('addU').value.trim();
- if(!/^https:\/\/(www\.|m\.|on\.)?soundcloud\.com\/\S+/.test(u)){toast('Dat is geen SoundCloud-link');return}
- crate().push({u:u.replace('//m.','//')});save('jb.crates',crates);$('addU').value='';renderCrate()});
-$('crate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.d!=null){const i=+b.dataset.d;crate().splice(i,1);if(idx>=i)idx--;save('jb.crates',crates);renderCrate()}else startAt(+b.dataset.p)});
-const decks={A:{f:$('fA'),w:null,el:$('deckA')},B:{f:$('fB'),w:null,el:$('deckB')}};
-let live='A',fading=false,playing=false;const other=d=>d==='A'?'B':'A';
-const src=u=>'https://w.soundcloud.com/player/?url='+encodeURIComponent(u)+'&auto_play=false&visual=false&show_comments=false&hide_related=true';
-function loadDeck(d,u){return new Promise(res=>{const k=decks[d];
- if(typeof SC==='undefined'){toast('SoundCloud-speler laadt niet');return res(false)}
- if(!k.w){k.f.src=src(u);k.w=SC.Widget(k.f);bindDeck(d);k.w.bind(SC.Widget.Events.READY,()=>res(true))}
- else k.w.load(u,{auto_play:false,visual:false,show_comments:false,hide_related:true,callback:()=>res(true)});
- k.u=u;setTimeout(()=>k.w.getCurrentSound(s=>{const it=crate().find(x=>x.u===u);if(s&&s.title&&it&&!it.t){it.t=s.title;save('jb.crates',crates);renderCrate()}}),1500)})}
-function bindDeck(d){const k=decks[d];
- k.w.bind(SC.Widget.Events.PLAY_PROGRESS,p=>{if(d!==live||fading||!$('auto').checked)return;k.w.getDuration(dur=>{if(dur>30000&&(dur-p.currentPosition)/1000<=+$('xs').value+1)mix()})});
- k.w.bind(SC.Widget.Events.FINISH,()=>{if(d===live&&!fading)mix()});
- k.w.bind(SC.Widget.Events.ERROR,()=>toast('Deze track kan niet ingesloten worden'))}
-function nextIdx(){const n=crate().length;if(!n)return-1;if($('shuf').checked&&n>1){let r;do r=Math.floor(Math.random()*n);while(r===idx);return r}return(idx+1)%n}
-function mark(){decks.A.el.classList.toggle('live',live==='A');decks.B.el.classList.toggle('live',live==='B')}
-async function startAt(i){const c=crate();if(!c[i])return;if(playing){await mixTo(i);return}
- idx=i;renderCrate();await loadDeck(live,c[i].u);const k=decks[live];k.w.setVolume(100);k.w.play();playing=true;mark();$('scPlay').textContent='❚❚ Pauze';
- const n=nextIdx();if(n>=0&&n!==i)loadDeck(other(live),c[n].u)}
-async function mix(){const n=nextIdx();if(n>=0)await mixTo(n)}
-async function mixTo(n){if(fading)return;fading=true;const c=crate(),out=decks[live],inD=other(live),inn=decks[inD];
- if(inn.u!==c[n].u)await loadDeck(inD,c[n].u);inn.w.setVolume(0);inn.w.seekTo(0);inn.w.play();
- const T=+$('xs').value*1000,t0=performance.now();
- await new Promise(r=>{const step=()=>{const x=Math.min(1,(performance.now()-t0)/T);out.w.setVolume(Math.round(Math.cos(x*Math.PI/2)*100));inn.w.setVolume(Math.round(Math.sin(x*Math.PI/2)*100));x<1?setTimeout(step,100):r()};step()});
- out.w.pause();live=inD;idx=n;fading=false;mark();renderCrate();
- const nx=nextIdx();if(nx>=0&&c[nx].u!==out.u)loadDeck(other(live),c[nx].u)}
-$('scPlay').onclick=()=>{if(!crate().length){toast('Voeg eerst een SoundCloud-link toe');return}const k=decks[live];
- if(!playing||!k.w){playing=false;startAt(idx<0?0:idx);return}k.w.isPaused(p=>{p?k.w.play():k.w.pause();$('scPlay').textContent=p?'❚❚ Pauze':'▶ Verder'})};
-$('scMix').onclick=()=>{if(playing)mix();else toast('Start eerst een track')};
-renderCrate();
-
 /* ================= moods aanpassen ================= */
 let mEdit=null,mDel=null;
-function refreshMoods(){saveMoods();drawTiles();fillScMood();renderCrate();if(S.token){const o=$('setup').open;render();$('setup').open=o}renderMoods()}
+function refreshMoods(){saveMoods();drawTiles();if(S.token){const o=$('setup').open;render();$('setup').open=o}renderMoods()}
 function renderMoods(){$('mList').innerHTML=MOODS.map((m,i)=>`<li><span style="border-left:6px solid ${m.c};padding-left:8px;font-weight:600">${esc(m.n)}</span>
  <button class="x" data-up="${i}" aria-label="Omhoog" ${i?'':'disabled'}>↑</button><button class="x" data-dn="${i}" aria-label="Omlaag" ${i<MOODS.length-1?'':'disabled'}>↓</button>
  <button class="x" data-ed="${i}">Wijzig</button><button class="x" data-rm="${i}">${mDel===i?'Zeker?':'✕'}</button></li>`).join('')}
@@ -395,13 +330,13 @@ $('mList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(d.rm){const i=+d.rm;if(mDel!==i){mDel=i;renderMoods();return}
   if(MOODS.length<2){toast('Minstens één mood nodig');return}const gone=MOODS.splice(i,1)[0];mDel=null;if(cur===gone.id)cur=null;refreshMoods();toast(gone.n+' verwijderd')}});
 function openMForm(i){mEdit=i;mDel=null;const m=i==null?{n:'',c:'#2f6df6',q:'',tq:[],sc:''}:MOODS[i];
- $('mFormT').textContent=i==null?'Nieuwe mood':'Wijzig '+m.n;$('mN').value=m.n;$('mC').value=m.c;$('mQ').value=m.q;$('mTq').value=(m.tq||[]).join(', ');$('mSc').value=m.sc;
+ $('mFormT').textContent=i==null?'Nieuwe mood':'Wijzig '+m.n;$('mN').value=m.n;$('mC').value=m.c;$('mQ').value=m.q;$('mTq').value=(m.tq||[]).join(', ');
  $('mForm').hidden=false;$('mN').focus();$('mForm').scrollIntoView({behavior:'smooth',block:'center'})}
 $('mAdd').onclick=()=>openMForm(null);
 $('mCancel').onclick=()=>{$('mForm').hidden=true;mEdit=null};
 $('mForm').addEventListener('submit',e=>{e.preventDefault();const n=$('mN').value.trim();if(!n){toast('Geef een naam');return}
  const q=$('mQ').value.trim()||n;const m=cleanM({id:mEdit==null?'u'+Date.now().toString(36):MOODS[mEdit].id,n,c:$('mC').value,q,
-  tq:$('mTq').value.split(',').map(x=>x.trim()).filter(Boolean),sc:$('mSc').value.trim()||q+' mix'});
+  tq:$('mTq').value.split(',').map(x=>x.trim()).filter(Boolean)});
  if(!m.tq.length)m.tq=[q];
  if(mEdit==null)MOODS.push(m);else{const old=MOODS[mEdit];if(old.q!==m.q&&pins[m.id]?.auto){delete pins[m.id];save(PK,pins)}MOODS[mEdit]=m}
  $('mForm').hidden=true;mEdit=null;refreshMoods();toast(m.n+' bewaard')});
