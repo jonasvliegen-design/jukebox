@@ -78,7 +78,7 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v3</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v4</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -132,7 +132,9 @@ const MOODS=[
  {id:'deep',n:'Deep house',c:'#6741d9',q:'deep house hits',sc:'deep house mix'},
  {id:'retro',n:'Retro 80s-90s',c:'#a61e4d',q:'80s 90s hits',sc:'80s 90s mix'},
  {id:'rijden',n:'Onderweg',c:'#2b8a3e',q:'road trip hits',sc:'driving mix'},
- {id:'avond',n:'Late avond',c:'#364fc7',q:'late night jazz',sc:'late night jazz mix'}
+ {id:'avond',n:'Late avond',c:'#364fc7',q:'late night jazz',sc:'late night jazz mix'},
+ {id:'carnaval',n:'Carnaval',c:'#f08c00',q:'carnaval hits',sc:'carnaval mix'},
+ {id:'hscarnaval',n:'Hardstyle carnaval',c:'#c92a2a',q:'hardstyle carnaval',sc:'hardstyle carnaval mix'}
 ];
 const $=s=>document.getElementById(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -211,7 +213,7 @@ function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_activ
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v3, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v4, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
