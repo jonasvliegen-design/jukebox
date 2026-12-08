@@ -32,7 +32,8 @@ h1{font-size:clamp(24px,5vw,36px)}h2{font-size:20px;margin-bottom:10px}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{position:relative;min-height:clamp(92px,15vh,140px);border:0;border-radius:18px;background:var(--c);color:#fff;font:800 clamp(19px,5vw,24px)/1.1 Syne,sans-serif;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);transition:transform .12s}
 .tile:active{transform:scale(.97)}
-.tile small{font:500 12px Inter,sans-serif;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.tile{align-items:stretch;overflow:hidden}.tile>span:not(.eq){overflow-wrap:anywhere;hyphens:auto}
+.tile small{font:500 13px/1.3 Inter,sans-serif;opacity:.9;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;width:100%;text-align:left}
 .tile.on{outline:4px solid #fff;outline-offset:-4px}
 .tile .eq{position:absolute;top:14px;right:14px;display:none;gap:3px;align-items:flex-end;height:18px}
 .tile.on .eq{display:flex}.eq i{width:4px;background:#fff;border-radius:2px;animation:eq 1s infinite ease-in-out}
@@ -89,9 +90,9 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
     <div class="tiles" id="tiles"></div>
     <div class="now" style="margin-top:12px"><div style="flex:1;min-width:0"><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span></div></div>
     <div class="ctl" style="margin-top:10px">
-      <button id="prev" aria-label="Vorige">⏮</button>
-      <button id="pp" class="pri" aria-label="Afspelen of pauzeren">⏯</button>
-      <button id="next" aria-label="Volgende">⏭</button>
+      <button id="prev" aria-label="Vorige">&#x23EE;&#xFE0E;</button>
+      <button id="pp" class="pri" aria-label="Afspelen of pauzeren">&#x23EF;&#xFE0E;</button>
+      <button id="next" aria-label="Volgende">&#x23ED;&#xFE0E;</button>
     </div>
   </section>
 
@@ -122,13 +123,13 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
 <script>
 {
 const MOODS=[
- {id:'chill',n:'Chill',c:'#1f8a8a',q:'chill vibes',sc:'chill house mix'},
- {id:'focus',n:'Focus',c:'#3b5bdb',q:'deep focus instrumental',sc:'lofi focus mix'},
- {id:'werf',n:'Werf-energie',c:'#e8590c',q:'rock energy',sc:'rock workout mix'},
- {id:'feest',n:'Feest',c:'#d6336c',q:'party hits',sc:'party mix'},
- {id:'deep',n:'Deep house',c:'#6741d9',q:'deep house',sc:'deep house mix'},
+ {id:'chill',n:'Chill',c:'#1f8a8a',q:'chill hits',sc:'chill house mix'},
+ {id:'focus',n:'Focus',c:'#3b5bdb',q:'focus instrumental',sc:'lofi focus mix'},
+ {id:'werf',n:'Werf-energie',c:'#e8590c',q:'rock classics',sc:'rock workout mix'},
+ {id:'feest',n:'Feest',c:'#d6336c',q:'feest hits',sc:'party mix'},
+ {id:'deep',n:'Deep house',c:'#6741d9',q:'deep house hits',sc:'deep house mix'},
  {id:'retro',n:'Retro 80s-90s',c:'#a61e4d',q:'80s 90s hits',sc:'80s 90s mix'},
- {id:'rijden',n:'Onderweg',c:'#2b8a3e',q:'road trip',sc:'driving mix'},
+ {id:'rijden',n:'Onderweg',c:'#2b8a3e',q:'road trip hits',sc:'driving mix'},
  {id:'avond',n:'Late avond',c:'#364fc7',q:'late night jazz',sc:'late night jazz mix'}
 ];
 const $=s=>document.getElementById(s);
@@ -139,7 +140,7 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const MD=id=>MOODS.find(m=>m.id===id);
 
 /* vaste playlist per mood: {uri,name}; oudere versie bewaarde {t,id} */
-let pins=load('jb.sp',{});
+const PK='jb.pins';let pins=load(PK,null);if(!pins){pins={};const o=load('jb.sp',{});for(const k in o)if(o[k]&&o[k].id&&!o[k].uri)pins[k]=o[k]}
 for(const k in pins){const p=pins[k];if(p&&p.id&&!p.uri)pins[k]={uri:`spotify:${p.t}:${p.id}`,name:'Gekoppelde playlist'}}
 let cur=load('jb.cur',null);
 
@@ -166,28 +167,39 @@ const S={
   render();if(this.token){this.poll();setInterval(()=>{if(!document.hidden)this.poll()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.poll()})}},
  /* toestel kiezen: het actieve, anders een smartphone, anders het eerste */
  async pickDev(){const j=await this.api('/me/player/devices');const d=j?.devices||[];
-  this.dev=d.find(x=>x.is_active)||d.find(x=>x.type==='Smartphone')||d[0]||null;showDev();return this.dev},
+  const ok=d.filter(x=>!x.is_restricted);this.dev=ok.find(x=>x.is_active)||ok.find(x=>x.type==='Smartphone')||ok[0]||null;showDev();return this.dev},
  async poll(){try{const st=await this.api('/me/player');
   if(st?.device){this.dev=st.device;showDev()}else await this.pickDev();
   const it=st?.item;$('npT').textContent=it?it.name:'Niets aan het spelen';
   $('npA').textContent=it?(it.artists||[]).map(a=>a.name).join(', '):(this.dev?'Tik op een mood':'Open Spotify op je gsm');
   if(st?.context?.uri){const m=Object.keys(pins).find(k=>pins[k]?.uri===st.context.uri);if(m&&m!==cur){cur=m;save('jb.cur',cur);drawTiles()}}
  }catch(e){}},
+ /* beste playlist zoeken: grootste lijst van de eerste 10 treffers */
+ async autoPick(m){const j=await this.api('/search?type=playlist&limit=10&q='+encodeURIComponent(m.q));
+  const it=(j?.playlists?.items||[]).filter(Boolean);if(!it.length)return null;
+  const n=x=>x.items?.total??x.tracks?.total??0;it.sort((a,b)=>n(b)-n(a));
+  return {uri:it[0].uri,name:it[0].name,auto:true}},
+ /* afspelen: eerst op een toestel uit de lijst, dan zonder toestel, anders Spotify-app openen */
+ async start(body){
+  const d=await this.pickDev().catch(()=>null);
+  if(d){try{await this.api('/me/player/play?device_id='+encodeURIComponent(d.id),{method:'PUT',body:body&&JSON.stringify(body)});return d}catch(e){}}
+  try{await this.api('/me/player/play',{method:'PUT',body:body&&JSON.stringify(body)});return true}catch(e){return null}},
+ openApp(uri){toast('Spotify gaat open: druk daar op afspelen. Daarna werken de tegels rechtstreeks.');
+  setTimeout(()=>{location.href=uri||'spotify:'},900)},
  async playMood(id){const m=MD(id);
   try{let p=pins[id];
-   if(!p){const j=await this.api('/search?type=playlist&limit=5&q='+encodeURIComponent(m.q));const f=(j?.playlists?.items||[]).find(Boolean);
-    if(!f){toast('Geen playlist gevonden voor '+m.n);return}p=pins[id]={uri:f.uri,name:f.name};save('jb.sp',pins)}
-   const d=this.dev&&this.dev.is_active?this.dev:await this.pickDev();
-   if(!d){toast('Open eerst Spotify op je gsm');return}
-   const qs='?device_id='+encodeURIComponent(d.id);
-   await this.api('/me/player/play'+qs,{method:'PUT',body:JSON.stringify({context_uri:p.uri})});
-   await this.api('/me/player/shuffle'+qs+'&state=true',{method:'PUT'}).catch(()=>{});
-   cur=id;save('jb.cur',cur);drawTiles();toast(m.n+' speelt');setTimeout(()=>this.poll(),1200)
+   if(!p){p=await this.autoPick(m);if(!p){toast('Geen playlist gevonden voor '+m.n);return}pins[id]=p;save(PK,pins)}
+   cur=id;save('jb.cur',cur);drawTiles();
+   const ok=await this.start({context_uri:p.uri});
+   if(!ok){this.openApp(p.uri);return}
+   const dq=ok.id?'&device_id='+encodeURIComponent(ok.id):'';
+   this.api('/me/player/shuffle?state=true'+dq,{method:'PUT'}).catch(()=>{});
+   toast(m.n+' speelt');setTimeout(()=>this.poll(),1200)
   }catch(e){toast(e.message)}},
  async cmd(c){try{
   if(c==='pp'){const st=await this.api('/me/player');
    if(st?.is_playing)await this.api('/me/player/pause',{method:'PUT'});
-   else{const d=st?.device||await this.pickDev();if(!d){toast('Open eerst Spotify op je gsm');return}await this.api('/me/player/play?device_id='+encodeURIComponent(d.id),{method:'PUT'})}}
+   else if(!(await this.start(null)))this.openApp(cur&&pins[cur]?.uri)}
   else await this.api('/me/player/'+c,{method:'POST'});
   setTimeout(()=>this.poll(),700)}catch(e){toast(e.message)}}
 };
@@ -196,7 +208,7 @@ function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_activ
 
 /* ================= autoscherm ================= */
 function drawTiles(){
- $('tiles').innerHTML=MOODS.map(m=>`<button class="tile${m.id===cur?' on':''}" style="--c:${m.c}" data-m="${m.id}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(m.n)}</span><small>${esc(pins[m.id]?.name||'Automatisch kiezen')}</small></button>`).join('');
+ $('tiles').innerHTML=MOODS.map(m=>`<button class="tile${m.id===cur?' on':''}" style="--c:${m.c}" data-m="${m.id}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(m.n)}</span><small>${esc(pins[m.id]?(pins[m.id].name+(pins[m.id].auto?' (auto)':'')):'Kiest automatisch')}</small></button>`).join('');
 }
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)S.playMood(b.dataset.m)});
 $('prev').onclick=()=>S.cmd('previous');$('next').onclick=()=>S.cmd('next');$('pp').onclick=()=>S.cmd('pp');
@@ -238,8 +250,8 @@ function render(){
   try{const j=await S.api('/me/playlists?limit=50');$('pickMine').innerHTML=cards(j?.items||[])}catch(er){$('pickMine').textContent=er.message}});
  $('pickF').addEventListener('submit',e=>{e.preventDefault();search($('pickQ').value.trim())});
  for(const id of ['pickRes','pickMine'])$(id).addEventListener('click',e=>{const x=e.target.closest('button[data-u]');if(!x||!editing)return;
-  pins[editing]={uri:x.dataset.u,name:x.dataset.n};save('jb.sp',pins);toast(MD(editing).n+': '+x.dataset.n);render();$('setup').open=true});
- $('pickClr').onclick=()=>{if(editing){delete pins[editing];save('jb.sp',pins);render();$('setup').open=true}};
+  pins[editing]={uri:x.dataset.u,name:x.dataset.n};save(PK,pins);toast(MD(editing).n+': '+x.dataset.n);render();$('setup').open=true});
+ $('pickClr').onclick=()=>{if(editing){delete pins[editing];save(PK,pins);render();$('setup').open=true}};
  $('logout').onclick=()=>{S.token=null;S.refresh=null;S.dev=null;save('jb.rt',null);render()};
 }
 
