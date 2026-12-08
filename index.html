@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jukebox">
+<meta name="theme-color" content="#0e0f12">
+<title>Mood-jukebox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: een jukebox voor in de auto: één tik, grote vlakken, niets om te lezen tijdens het rijden.
+IDEA: het druktoetsenpaneel van een jukebox: grote gekleurde mood-toetsen, daaronder de transportknoppen.
+PICTURE: het raster mood-tegels zelf, schermvullend op gsm.
+COLOUR and TYPE: altijd donker (auto, nacht); elke mood heeft één eigen kleur; Syne voor tegels, Inter voor tekst.
+LAYOUT: statusregel, tegels, bediening, nu-speelt; setup en SoundCloud ingeklapt eronder.
+*/
+:root{color-scheme:dark;--m:#2f6df6;--bg:#0e0f12;--card:#17191e;--ink:#f1f3f6;--mut:#9aa1ae;--line:#2a2d34}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{font-family:Syne,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(24px,5vw,36px)}h2{font-size:20px;margin-bottom:10px}
+.wrap{max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 40px;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dev{font-size:14px;color:var(--mut);text-align:right;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:#666;flex:none}.dot.on{background:#3ddc84}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;min-height:clamp(92px,15vh,140px);border:0;border-radius:18px;background:var(--c);color:#fff;font:800 clamp(19px,5vw,24px)/1.1 Syne,sans-serif;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.tile small{font:500 12px Inter,sans-serif;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.tile.on{outline:4px solid #fff;outline-offset:-4px}
+.tile .eq{position:absolute;top:14px;right:14px;display:none;gap:3px;align-items:flex-end;height:18px}
+.tile.on .eq{display:flex}.eq i{width:4px;background:#fff;border-radius:2px;animation:eq 1s infinite ease-in-out}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:5px}50%{height:18px}}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}
+.ctl button{min-height:72px;font-size:28px;border-radius:18px}
+.now{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px;border:1px solid var(--line)}
+.now b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.now span{color:var(--mut);font-size:14px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button.pri{background:var(--m);border-color:var(--m);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select{font:16px Inter,sans-serif;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+details.card{padding:0 16px}details.card[open]{padding-bottom:16px}
+summary{cursor:pointer;font:700 17px Inter,sans-serif;min-height:56px;display:flex;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut);font-size:14px}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin:6px 0}
+code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;font-size:13px}
+.map{display:grid;gap:8px;margin-top:8px}
+.map .r{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center}
+.map .sw{border-left:6px solid var(--c);padding-left:8px;font-weight:700;font-size:14px}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.pl button{flex-direction:column;align-items:flex-start;height:auto;padding:10px;text-align:left;gap:2px}
+.pl b{font-size:14px;line-height:1.25}.pl small{color:var(--mut);font-weight:400}
+.hero{border-radius:18px;padding:22px;background:linear-gradient(135deg,#1db954,#127a37);color:#fff}
+.hero p{margin:6px 0 14px}
+.decks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.deck iframe{width:100%;height:166px;border:0;border-radius:10px;background:var(--line)}
+.deck.live{box-shadow:0 0 0 3px var(--m);border-radius:12px}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li.now span{font-weight:700;color:var(--m)}
+.x{min-height:40px;padding:0 12px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw;font-weight:600;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:600px){.decks{grid-template-columns:minmax(0,1fr)}.map .r{grid-template-columns:90px minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Jukebox</h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+
+  <section id="hero" class="hero" hidden>
+    <h2 style="color:#fff">Koppel je Spotify</h2>
+    <p>Eenmalig instellen (5 min), daarna is het één tik per mood. De muziek speelt in de Spotify-app, dus ook op CarPlay.</p>
+    <button class="pri" id="goSetup" style="background:#fff;color:#127a37;border:0">Instellen</button>
+  </section>
+
+  <section id="car" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="now" style="margin-top:12px"><div style="flex:1;min-width:0"><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span></div></div>
+    <div class="ctl" style="margin-top:10px">
+      <button id="prev" aria-label="Vorige">⏮</button>
+      <button id="pp" class="pri" aria-label="Afspelen of pauzeren">⏯</button>
+      <button id="next" aria-label="Volgende">⏭</button>
+    </div>
+  </section>
+
+  <details class="card" id="setup">
+    <summary>Instellen en playlists per mood</summary>
+    <div id="setupBody"></div>
+  </details>
+
+  <details class="card" id="scBox">
+    <summary>SoundCloud-mixen (pc en Android)</summary>
+    <p class="mut" style="margin-top:0">Twee decks met echte crossfade. Op iPhone en CarPlay niet bruikbaar: Safari negeert het volume van ingesloten spelers en toont niets op het autoscherm.</p>
+    <div class="row"><label class="mut" for="scMood">Mood</label><select id="scMood" style="width:auto"></select>
+      <label class="mut" for="xs">Crossfade</label><select id="xs" style="width:auto"><option>4</option><option>8</option><option selected>12</option><option>20</option><option>30</option></select><span class="mut">sec</span></div>
+    <div class="decks" style="margin-top:10px">
+      <div class="deck" id="deckA"><iframe id="fA" allow="autoplay" title="Deck A"></iframe></div>
+      <div class="deck" id="deckB"><iframe id="fB" allow="autoplay" title="Deck B"></iframe></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="pri" id="scPlay">▶ Start</button><button id="scMix">Mix nu</button>
+      <label class="row mut"><input type="checkbox" id="shuf" style="width:20px;min-height:20px"> Shuffle</label>
+      <label class="row mut"><input type="checkbox" id="auto" checked style="width:20px;min-height:20px"> Auto-mix</label></div>
+    <form id="addF" class="row" style="margin-top:10px"><input id="addU" placeholder="Plak een SoundCloud-link" inputmode="url" style="flex:1 1 220px"><button type="submit">Toevoegen</button><a class="btn" id="scSearch" target="_blank" rel="noopener">Zoek ↗</a></form>
+    <ul class="list" id="crate"></ul>
+  </details>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+{
+const MOODS=[
+ {id:'chill',n:'Chill',c:'#1f8a8a',q:'chill vibes',sc:'chill house mix'},
+ {id:'focus',n:'Focus',c:'#3b5bdb',q:'deep focus instrumental',sc:'lofi focus mix'},
+ {id:'werf',n:'Werf-energie',c:'#e8590c',q:'rock energy',sc:'rock workout mix'},
+ {id:'feest',n:'Feest',c:'#d6336c',q:'party hits',sc:'party mix'},
+ {id:'deep',n:'Deep house',c:'#6741d9',q:'deep house',sc:'deep house mix'},
+ {id:'retro',n:'Retro 80s-90s',c:'#a61e4d',q:'80s 90s hits',sc:'80s 90s mix'},
+ {id:'rijden',n:'Onderweg',c:'#2b8a3e',q:'road trip',sc:'driving mix'},
+ {id:'avond',n:'Late avond',c:'#364fc7',q:'late night jazz',sc:'late night jazz mix'}
+];
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2800)};
+const MD=id=>MOODS.find(m=>m.id===id);
+
+/* vaste playlist per mood: {uri,name}; oudere versie bewaarde {t,id} */
+let pins=load('jb.sp',{});
+for(const k in pins){const p=pins[k];if(p&&p.id&&!p.uri)pins[k]={uri:`spotify:${p.t}:${p.id}`,name:'Gekoppelde playlist'}}
+let cur=load('jb.cur',null);
+
+/* ================= Spotify ================= */
+const S={
+ cid:load('jb.cid',''),token:null,exp:0,refresh:load('jb.rt',null),dev:null,
+ redirect:location.origin+location.pathname,
+ async api(p,o={}){if(Date.now()>this.exp-60000)await this.doRefresh();
+  const r=await fetch('https://api.spotify.com/v1'+p,{...o,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'}});
+  if(r.status===204||r.status===202)return null;const j=await r.json().catch(()=>null);
+  if(!r.ok){const m=j?.error?.message||('Spotify '+r.status);throw new Error(r.status===404?'Geen actief toestel: open Spotify op je gsm':r.status===403?'Spotify weigert dit (Premium nodig?)':m)}return j},
+ async login(){if(!this.cid){toast('Vul eerst je Client ID in');return}
+  const v=b64(crypto.getRandomValues(new Uint8Array(48)));save('jb.v',v);
+  const ch=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:this.cid,scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private',code_challenge_method:'S256',code_challenge:ch,redirect_uri:this.redirect})},
+ async tokenReq(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+  const j=await r.json();if(!r.ok)throw new Error(j.error_description||'Login mislukt');
+  this.token=j.access_token;this.exp=Date.now()+j.expires_in*1000;if(j.refresh_token){this.refresh=j.refresh_token;save('jb.rt',j.refresh_token)}},
+ async doRefresh(){if(!this.refresh)throw new Error('Niet ingelogd');await this.tokenReq({grant_type:'refresh_token',refresh_token:this.refresh,client_id:this.cid})},
+ async init(){const q=new URLSearchParams(location.search);
+  if(q.get('code')){try{await this.tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:this.redirect,client_id:this.cid,code_verifier:load('jb.v','')})}catch(e){toast(e.message)}history.replaceState(null,'',this.redirect)}
+  else if(q.get('error')){toast('Spotify-login geannuleerd');history.replaceState(null,'',this.redirect)}
+  else if(this.refresh){try{await this.doRefresh()}catch(e){this.refresh=null;save('jb.rt',null)}}
+  render();if(this.token){this.poll();setInterval(()=>{if(!document.hidden)this.poll()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.poll()})}},
+ /* toestel kiezen: het actieve, anders een smartphone, anders het eerste */
+ async pickDev(){const j=await this.api('/me/player/devices');const d=j?.devices||[];
+  this.dev=d.find(x=>x.is_active)||d.find(x=>x.type==='Smartphone')||d[0]||null;showDev();return this.dev},
+ async poll(){try{const st=await this.api('/me/player');
+  if(st?.device){this.dev=st.device;showDev()}else await this.pickDev();
+  const it=st?.item;$('npT').textContent=it?it.name:'Niets aan het spelen';
+  $('npA').textContent=it?(it.artists||[]).map(a=>a.name).join(', '):(this.dev?'Tik op een mood':'Open Spotify op je gsm');
+  if(st?.context?.uri){const m=Object.keys(pins).find(k=>pins[k]?.uri===st.context.uri);if(m&&m!==cur){cur=m;save('jb.cur',cur);drawTiles()}}
+ }catch(e){}},
+ async playMood(id){const m=MD(id);
+  try{let p=pins[id];
+   if(!p){const j=await this.api('/search?type=playlist&limit=5&q='+encodeURIComponent(m.q));const f=(j?.playlists?.items||[]).find(Boolean);
+    if(!f){toast('Geen playlist gevonden voor '+m.n);return}p=pins[id]={uri:f.uri,name:f.name};save('jb.sp',pins)}
+   const d=this.dev&&this.dev.is_active?this.dev:await this.pickDev();
+   if(!d){toast('Open eerst Spotify op je gsm');return}
+   const qs='?device_id='+encodeURIComponent(d.id);
+   await this.api('/me/player/play'+qs,{method:'PUT',body:JSON.stringify({context_uri:p.uri})});
+   await this.api('/me/player/shuffle'+qs+'&state=true',{method:'PUT'}).catch(()=>{});
+   cur=id;save('jb.cur',cur);drawTiles();toast(m.n+' speelt');setTimeout(()=>this.poll(),1200)
+  }catch(e){toast(e.message)}},
+ async cmd(c){try{
+  if(c==='pp'){const st=await this.api('/me/player');
+   if(st?.is_playing)await this.api('/me/player/pause',{method:'PUT'});
+   else{const d=st?.device||await this.pickDev();if(!d){toast('Open eerst Spotify op je gsm');return}await this.api('/me/player/play?device_id='+encodeURIComponent(d.id),{method:'PUT'})}}
+  else await this.api('/me/player/'+c,{method:'POST'});
+  setTimeout(()=>this.poll(),700)}catch(e){toast(e.message)}}
+};
+function b64(a){return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_active));$('devName').textContent=S.token?(d?d.name:'Geen toestel'):'Niet verbonden'}
+
+/* ================= autoscherm ================= */
+function drawTiles(){
+ $('tiles').innerHTML=MOODS.map(m=>`<button class="tile${m.id===cur?' on':''}" style="--c:${m.c}" data-m="${m.id}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(m.n)}</span><small>${esc(pins[m.id]?.name||'Automatisch kiezen')}</small></button>`).join('');
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)S.playMood(b.dataset.m)});
+$('prev').onclick=()=>S.cmd('previous');$('next').onclick=()=>S.cmd('next');$('pp').onclick=()=>S.cmd('pp');
+$('goSetup').onclick=()=>{$('setup').open=true;$('setup').scrollIntoView({behavior:'smooth'})};
+
+/* ================= instellen ================= */
+function render(){
+ const on=!!S.token;$('hero').hidden=on;$('car').hidden=!on;drawTiles();showDev();
+ const b=$('setupBody');
+ if(!on){b.innerHTML=`<ol class="steps">
+  <li>Ga naar <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener" style="color:#7fb0ff">developer.spotify.com/dashboard</a>, log in met je Spotify-account (Premium nodig) en kies <b>Create app</b>.</li>
+  <li>Naam: "Jukebox". Bij <b>Redirect URI</b> plak je exact:<br><code>${esc(S.redirect)}</code> <button class="x" id="cp" type="button">Kopieer</button></li>
+  <li>Vink <b>Web API</b> aan, bewaar, en kopieer de <b>Client ID</b>.</li>
+  <li>Plak hem hier en log in:</li></ol>
+  <div class="row" style="margin-top:8px"><input id="cid" placeholder="Client ID" value="${esc(S.cid)}" autocomplete="off" style="flex:1 1 200px"><button class="pri" id="login">Log in bij Spotify</button></div>
+  <h3 style="font-size:16px;margin:16px 0 4px">Daarna, op je iPhone</h3>
+  <ol class="steps"><li>Open deze pagina in Safari › Deel › <b>Zet op beginscherm</b>. Dan opent hij als app, schermvullend.</li>
+  <li>Zet in de Spotify-app <b>Instellingen › Afspelen › Crossfade</b> (bv. 8 sec) of <b>Automix</b> aan: dat geeft de vloeiende overgangen.</li>
+  <li>In de auto: start Spotify één keer (via CarPlay of op de gsm), daarna tik je hier op een mood. De bediening via CarPlay en het stuur blijft gewoon werken.</li></ol>`;
+  $('login').onclick=()=>{S.cid=$('cid').value.trim();save('jb.cid',S.cid);S.login()};
+  $('cp').onclick=()=>{try{navigator.clipboard.writeText(S.redirect).then(()=>toast('Gekopieerd'),()=>toast('Kopiëren lukt niet, selecteer de tekst'))}catch(e){toast('Kopiëren lukt niet, selecteer de tekst')}};
+  return}
+ b.innerHTML=`<p class="mut" style="margin-top:0">Per mood speelt één vaste playlist (shuffle aan). Kies hieronder welke; zonder keuze pakt de jukebox de beste zoektreffer.</p>
+  <div class="map" id="map">${MOODS.map(m=>`<div class="r"><span class="sw" style="--c:${m.c}">${esc(m.n)}</span><span class="mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(pins[m.id]?.name||'automatisch')}</span><button class="x" data-e="${m.id}">Kies</button></div>`).join('')}</div>
+  <div id="pick" hidden style="margin-top:14px">
+   <h3 style="font-size:16px;margin:0" id="pickT"></h3>
+   <form id="pickF" class="row" style="margin-top:8px"><input id="pickQ" placeholder="Zoek playlists" style="flex:1 1 200px"><button type="submit">Zoek</button></form>
+   <div class="pl" id="pickRes"></div>
+   <h3 style="font-size:16px;margin:14px 0 0">Mijn playlists</h3><div class="pl" id="pickMine"></div>
+   <div class="row" style="margin-top:10px"><button class="x" id="pickClr">Terug naar automatisch</button></div>
+  </div>
+  <div class="row" style="margin-top:16px"><button class="x" id="logout">Uitloggen</button></div>`;
+ let editing=null;
+ const cards=items=>items.filter(Boolean).map(p=>`<button data-u="${esc(p.uri)}" data-n="${esc(p.name)}"><b>${esc(p.name)}</b><small>${esc(p.owner?.display_name||'')}</small></button>`).join('')||'<p class="mut">Niets gevonden.</p>';
+ const search=async q=>{$('pickRes').innerHTML='<p class="mut">Zoeken…</p>';try{const j=await S.api('/search?type=playlist&limit=10&q='+encodeURIComponent(q));$('pickRes').innerHTML=cards(j?.playlists?.items||[])}catch(e){$('pickRes').textContent=e.message}};
+ $('map').addEventListener('click',async e=>{const x=e.target.closest('[data-e]');if(!x)return;editing=x.dataset.e;const m=MD(editing);
+  $('pick').hidden=false;$('pickT').textContent='Playlist voor '+m.n;$('pickQ').value=m.q;search(m.q);
+  $('pick').scrollIntoView({behavior:'smooth',block:'start'});
+  try{const j=await S.api('/me/playlists?limit=50');$('pickMine').innerHTML=cards(j?.items||[])}catch(er){$('pickMine').textContent=er.message}});
+ $('pickF').addEventListener('submit',e=>{e.preventDefault();search($('pickQ').value.trim())});
+ for(const id of ['pickRes','pickMine'])$(id).addEventListener('click',e=>{const x=e.target.closest('button[data-u]');if(!x||!editing)return;
+  pins[editing]={uri:x.dataset.u,name:x.dataset.n};save('jb.sp',pins);toast(MD(editing).n+': '+x.dataset.n);render();$('setup').open=true});
+ $('pickClr').onclick=()=>{if(editing){delete pins[editing];save('jb.sp',pins);render();$('setup').open=true}};
+ $('logout').onclick=()=>{S.token=null;S.refresh=null;S.dev=null;save('jb.rt',null);render()};
+}
+
+/* ================= SoundCloud-decks ================= */
+let crates=load('jb.crates',{}),scM=load('jb.mood','chill');if(!MD(scM))scM='chill';
+const crate=()=>crates[scM]||(crates[scM]=[]);
+$('scMood').innerHTML=MOODS.map(m=>`<option value="${m.id}" ${m.id===scM?'selected':''}>${esc(m.n)}</option>`).join('');
+let idx=-1;
+$('scMood').onchange=()=>{scM=$('scMood').value;save('jb.mood',scM);idx=-1;renderCrate()};
+function renderCrate(){const c=crate();$('scSearch').href='https://soundcloud.com/search/sounds?q='+encodeURIComponent(MD(scM).sc);
+ $('crate').innerHTML=c.length?c.map((it,i)=>`<li class="${i===idx?'now':''}"><span title="${esc(it.u)}">${esc(it.t||it.u.replace(/^https?:\/\/(www\.|m\.)?soundcloud\.com\//,''))}</span><button class="x" data-p="${i}">▶</button><button class="x" data-d="${i}" aria-label="Verwijder">✕</button></li>`).join('')
+ :`<li class="mut">Nog niets voor ${esc(MD(scM).n)}. Zoek een mix, kopieer de link en plak hem hierboven.</li>`}
+$('addF').addEventListener('submit',e=>{e.preventDefault();const u=$('addU').value.trim();
+ if(!/^https:\/\/(www\.|m\.|on\.)?soundcloud\.com\/\S+/.test(u)){toast('Dat is geen SoundCloud-link');return}
+ crate().push({u:u.replace('//m.','//')});save('jb.crates',crates);$('addU').value='';renderCrate()});
+$('crate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.d!=null){const i=+b.dataset.d;crate().splice(i,1);if(idx>=i)idx--;save('jb.crates',crates);renderCrate()}else startAt(+b.dataset.p)});
+const decks={A:{f:$('fA'),w:null,el:$('deckA')},B:{f:$('fB'),w:null,el:$('deckB')}};
+let live='A',fading=false,playing=false;const other=d=>d==='A'?'B':'A';
+const src=u=>'https://w.soundcloud.com/player/?url='+encodeURIComponent(u)+'&auto_play=false&visual=false&show_comments=false&hide_related=true';
+function loadDeck(d,u){return new Promise(res=>{const k=decks[d];
+ if(typeof SC==='undefined'){toast('SoundCloud-speler laadt niet');return res(false)}
+ if(!k.w){k.f.src=src(u);k.w=SC.Widget(k.f);bindDeck(d);k.w.bind(SC.Widget.Events.READY,()=>res(true))}
+ else k.w.load(u,{auto_play:false,visual:false,show_comments:false,hide_related:true,callback:()=>res(true)});
+ k.u=u;setTimeout(()=>k.w.getCurrentSound(s=>{const it=crate().find(x=>x.u===u);if(s&&s.title&&it&&!it.t){it.t=s.title;save('jb.crates',crates);renderCrate()}}),1500)})}
+function bindDeck(d){const k=decks[d];
+ k.w.bind(SC.Widget.Events.PLAY_PROGRESS,p=>{if(d!==live||fading||!$('auto').checked)return;k.w.getDuration(dur=>{if(dur>30000&&(dur-p.currentPosition)/1000<=+$('xs').value+1)mix()})});
+ k.w.bind(SC.Widget.Events.FINISH,()=>{if(d===live&&!fading)mix()});
+ k.w.bind(SC.Widget.Events.ERROR,()=>toast('Deze track kan niet ingesloten worden'))}
+function nextIdx(){const n=crate().length;if(!n)return-1;if($('shuf').checked&&n>1){let r;do r=Math.floor(Math.random()*n);while(r===idx);return r}return(idx+1)%n}
+function mark(){decks.A.el.classList.toggle('live',live==='A');decks.B.el.classList.toggle('live',live==='B')}
+async function startAt(i){const c=crate();if(!c[i])return;if(playing){await mixTo(i);return}
+ idx=i;renderCrate();await loadDeck(live,c[i].u);const k=decks[live];k.w.setVolume(100);k.w.play();playing=true;mark();$('scPlay').textContent='❚❚ Pauze';
+ const n=nextIdx();if(n>=0&&n!==i)loadDeck(other(live),c[n].u)}
+async function mix(){const n=nextIdx();if(n>=0)await mixTo(n)}
+async function mixTo(n){if(fading)return;fading=true;const c=crate(),out=decks[live],inD=other(live),inn=decks[inD];
+ if(inn.u!==c[n].u)await loadDeck(inD,c[n].u);inn.w.setVolume(0);inn.w.seekTo(0);inn.w.play();
+ const T=+$('xs').value*1000,t0=performance.now();
+ await new Promise(r=>{const step=()=>{const x=Math.min(1,(performance.now()-t0)/T);out.w.setVolume(Math.round(Math.cos(x*Math.PI/2)*100));inn.w.setVolume(Math.round(Math.sin(x*Math.PI/2)*100));x<1?setTimeout(step,100):r()};step()});
+ out.w.pause();live=inD;idx=n;fading=false;mark();renderCrate();
+ const nx=nextIdx();if(nx>=0&&c[nx].u!==out.u)loadDeck(other(live),c[nx].u)}
+$('scPlay').onclick=()=>{if(!crate().length){toast('Voeg eerst een SoundCloud-link toe');return}const k=decks[live];
+ if(!playing||!k.w){playing=false;startAt(idx<0?0:idx);return}k.w.isPaused(p=>{p?k.w.play():k.w.pause();$('scPlay').textContent=p?'❚❚ Pauze':'▶ Verder'})};
+$('scMix').onclick=()=>{if(playing)mix();else toast('Start eerst een track')};
+renderCrate();
+
+drawTiles();S.init();
+if(!S.refresh&&!new URLSearchParams(location.search).get('code'))$('setup').open=true;
+}
+</script>
+</body>
+</html>
