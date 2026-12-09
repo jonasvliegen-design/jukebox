@@ -32,6 +32,9 @@ h1{font-size:clamp(24px,5vw,36px)}h2{font-size:20px;margin-bottom:10px}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{position:relative;min-height:clamp(92px,15vh,140px);border:0;border-radius:18px;background:var(--c);color:#fff;font:800 clamp(19px,5vw,24px)/1.1 Syne,sans-serif;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);transition:transform .12s}
 .tile:active{transform:scale(.97)}
+.guess{width:100%;min-height:76px;margin-bottom:10px;border:0;border-radius:18px;background:var(--c,#333);color:#fff;justify-content:space-between;text-align:left;padding:12px 18px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.guess span{display:flex;flex-direction:column}.guess small{font:500 13px Inter,sans-serif;opacity:.9}.guess b{font:800 22px/1.1 Syne,sans-serif}.gGo{font-size:26px}
+#mDesc{min-height:72px;padding:10px 12px;resize:vertical}
 #mForm{display:grid;gap:10px;margin-top:12px}#mForm[hidden]{display:none}#mForm label{display:grid;gap:4px}
 .tiles,.tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .menu{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:8}
@@ -82,7 +85,7 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v7</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v8</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -91,6 +94,8 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
   </section>
 
   <section id="car" hidden>
+    <button class="guess" id="guess"><span><small id="gWhy">Mijn gok voor nu</small><b id="gName">…</b></span><span class="gGo">&#x25B6;&#xFE0E;</span></button>
+    <form id="askF" class="row" hidden style="margin-bottom:10px"><input id="askQ" placeholder="Waar heb je zin in? bv. moe van de werf, iets rustigs" style="flex:1 1 200px"><button class="pri" type="submit" id="askB">Speel</button></form>
     <div class="tiles" id="tiles"></div>
     <div class="now" style="margin-top:12px"><div style="flex:1;min-width:0"><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span></div></div>
     <div class="ctl" style="margin-top:10px">
@@ -107,6 +112,15 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
     <div id="setupBody"></div>
   </details>
 
+  <details class="card" id="aiBox">
+    <summary>Claude koppelen (mood begrijpen)</summary>
+    <ol class="steps">
+      <li>Ga naar <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:#7fb0ff">console.anthropic.com</a>, maak een account, zet een klein tegoed op je account (bv. €5) en kies <b>Create Key</b>.</li>
+      <li>Plak de sleutel hieronder. Hij blijft enkel op dit toestel en gaat alleen naar Anthropic.</li></ol>
+    <div class="row" style="margin-top:8px"><input id="akIn" type="password" placeholder="sk-ant-..." autocomplete="off" style="flex:1 1 200px"><button class="pri" id="akSave">Bewaar en test</button><button class="x" id="akDel">Wis</button></div>
+    <p class="mut" id="akStat" style="margin-bottom:0"></p>
+  </details>
+
   <details class="card" id="moodsBox">
     <summary>Moods aanpassen</summary>
     <ul class="list" id="mList"></ul>
@@ -114,6 +128,8 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
       <h3 style="margin:0;font-size:16px" id="mFormT">Nieuwe mood</h3>
       <label class="mut">Naam<input id="mN" maxlength="40" required></label>
       <label class="mut">Kleur<input id="mC" type="color" value="#2f6df6" style="height:48px;padding:4px"></label>
+      <label class="mut">Omschrijf wat je zoekt (mag in gewone woorden)<textarea id="mDesc" maxlength="300" placeholder="bv. zaterdagavond met de mannen, oude Vlaamse meezingers"></textarea></label>
+      <div class="row"><button type="button" id="mGen">Maak zoektermen uit omschrijving</button></div>
       <label class="mut">Zoekterm voor playlists<input id="mQ" placeholder="bv. apres ski hits"></label>
       <label class="mut">Zoektermen voor songs mixen, gescheiden door komma's<input id="mTq" placeholder="bv. apres ski, schlager party"></label>
       <div class="row"><button class="pri" type="submit">Bewaren</button><button type="button" id="mCancel">Annuleren</button></div>
@@ -152,7 +168,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2800)};
 const okC=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#555555';
-const cleanM=m=>({id:String(m.id).replace(/[^a-z0-9_-]/gi,''),n:String(m.n||'Mood').slice(0,40),c:okC(m.c),q:String(m.q||m.n||''),tq:(Array.isArray(m.tq)?m.tq:[]).map(String).filter(Boolean).slice(0,4),sc:String(m.sc||m.q||m.n||'')});
+const cleanM=m=>({id:String(m.id).replace(/[^a-z0-9_-]/gi,''),n:String(m.n||'Mood').slice(0,40),c:okC(m.c),q:String(m.q||m.n||''),tq:(Array.isArray(m.tq)?m.tq:[]).map(String).filter(Boolean).slice(0,4),d:String(m.d||'').slice(0,300)});
 let MOODS=load('jb.moods',null);MOODS=Array.isArray(MOODS)&&MOODS.length?MOODS.map(cleanM).filter(m=>m.id):DEF_MOODS.map(m=>({...m}));
 const saveMoods=()=>save('jb.moods',MOODS);
 const MD=id=>MOODS.find(m=>m.id===id)||MOODS[0];
@@ -200,6 +216,9 @@ const S={
   const ns=it.find(x=>!seen.includes(x.uri))?[...seen,f.uri].slice(-20):[f.uri];
   return {uri:f.uri,name:f.name,auto:true,seen:ns}},
  /* songs mixen: losse nummers uit meerdere zoekopdrachten, door elkaar */
+ async playTerms(label,tq){try{toast('Mix maken: '+label+'…');const uris=await this.mixTracks({tq});if(uris.length<3){toast('Te weinig nummers gevonden');return}
+  const ok=await this.start({uris});if(!ok){if(this.lastErr&&!/404/.test(this.lastErr)){toast('Spotify-fout: '+this.lastErr);return}this.openApp('spotify:');return}
+  cur=null;save('jb.cur',cur);drawTiles();$('npA').textContent=label;toast(label+': '+uris.length+' nummers');setTimeout(()=>this.poll(),1200)}catch(e){toast(e.message)}},
  async mixTracks(m){const qs=m.tq||[m.q];const reqs=[];
   for(const q of qs)for(let k=0;k<3;k++){const off=Math.floor(Math.random()*8)*10;reqs.push(this.api('/search?type=track&limit=10&offset='+off+'&q='+encodeURIComponent(q)).catch(()=>null))}
   const all=(await Promise.all(reqs)).flatMap(j=>j?.tracks?.items||[]).filter(Boolean);
@@ -221,7 +240,7 @@ const S={
     if(!p||opt.other){const np=await this.autoPick(m);if(!np){toast('Geen playlist gevonden voor '+m.n);return}
      p=pins[id]=np;save(PK,pins)}
     body={context_uri:p.uri};label=(opt.other?'Andere playlist: ':m.n+': ')+p.name}
-   cur=id;save('jb.cur',cur);drawTiles();
+   cur=id;save('jb.cur',cur);logHist(id);drawTiles();
    const ok=await this.start(body);
    if(!ok){if(this.lastErr&&!/404/.test(this.lastErr)){toast('Spotify-fout: '+this.lastErr);return}this.openApp(body.context_uri||'spotify:');return}
    const dq=ok.id?'&device_id='+encodeURIComponent(ok.id):'';
@@ -241,7 +260,7 @@ function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_activ
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v7, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v8, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -317,9 +336,87 @@ function render(){
  $('logout').onclick=()=>{S.token=null;S.refresh=null;S.dev=null;save('jb.rt',null);render()};
 }
 
+/* ================= mood raden ================= */
+let hist=load('jb.hist',[]);if(!Array.isArray(hist))hist=[];
+function logHist(id){const t=new Date();hist.push({m:id,h:t.getHours(),d:t.getDay(),t:+t});hist=hist.slice(-300);save('jb.hist',hist)}
+const RULES=[ /* [dagen, van, tot, mood-ids op volgorde van voorkeur, uitleg] */
+ [[5,6],19,24,['feest','carnaval','retro'],'het is weekend-avond'],
+ [[6,0],10,18,['chill','retro','rijden'],'weekend overdag'],
+ [[1,2,3,4,5],6,9,['rijden','werf'],'ochtend, op weg naar de werf'],
+ [[1,2,3,4,5],9,16,['werf','focus'],'werkuren'],
+ [[1,2,3,4,5],16,19,['rijden','chill'],'op weg naar huis'],
+ [[0,1,2,3,4,5,6],19,22,['chill','deep'],'rustige avond'],
+ [[0,1,2,3,4,5,6],22,24,['avond','deep'],'late avond'],
+ [[0,1,2,3,4,5,6],0,6,['avond'],'nacht']];
+function guessMood(){const t=new Date(),h=t.getHours(),d=t.getDay(),we=d===0||d===6,ids=new Set(MOODS.map(m=>m.id));
+ /* 1. wat je zelf vaak kiest rond dit uur, recent weegt zwaarder */
+ const sc={};for(const x of hist){if(!ids.has(x.m))continue;const dh=Math.min(Math.abs(x.h-h),24-Math.abs(x.h-h));if(dh>1)continue;
+  if(((x.d===0||x.d===6))!==we)continue;const age=(Date.now()-x.t)/864e5;sc[x.m]=(sc[x.m]||0)+(dh?0.5:1)*Math.max(0.2,1-age/60)}
+ const best=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];
+ if(best&&best[1]>=1.5)return{id:best[0],why:'Je kiest dit vaak rond '+h+' uur'};
+ /* 2. vaste regels op tijdstip en dag */
+ for(const [days,a,b,list,why] of RULES)if(days.includes(d)&&h>=a&&h<b){const f=list.find(x=>ids.has(x));if(f)return{id:f,why:'Gok: '+why}}
+ return{id:MOODS[0].id,why:'Gok'}}
+let gCur=null;
+function drawGuess(){const g=guessMood();gCur=g.id;const m=MD(g.id);$('guess').style.setProperty('--c',m.c);$('gName').textContent=m.n;$('gWhy').textContent=g.why+' · tik om te spelen'}
+$('guess').onclick=()=>{if(gCur)S.playMood(gCur)};
+setInterval(drawGuess,5*60000);
+
+/* ================= omschrijving -> zoektermen ================= */
+const DICT=[
+ [/rustig|chill|relax|ontspann|zondag|lui|zacht/,'chill'],[/feest|party|fuif|dansen|uitgaan|zaterdag/,'party hits'],
+ [/meezing|meebrul|cafe|café|kroeg|volks/,'meezingers'],[/vlaams|vlaamse|belgisch/,'vlaamse hits'],[/nederlandstalig|nederlands/,'nederlandstalige hits'],
+ [/oud|vroeger|retro|klassieker|jeugd/,'classic hits'],[/80|tachtig/,'80s hits'],[/90|negentig/,'90s hits'],[/2000|nillies/,'2000s hits'],
+ [/hardstyle|hard|stampen|harder/,'hardstyle'],[/techno/,'techno'],[/deep|house/,'deep house'],[/dance|edm|festival/,'dance hits'],
+ [/sport|zweten|fitness|lopen|workout|training/,'workout'],[/rock|gitaar/,'rock classics'],[/metal|zwaar/,'metal'],
+ [/focus|werk|concentr|studeren|kantoor/,'focus instrumental'],[/jazz|lounge|wijn|cocktail/,'jazz lounge'],
+ [/romant|liefde|verliefd|date/,'love songs'],[/triest|verdriet|regen|melanchol|somber/,'sad songs'],[/zomer|zon|strand|bbq|barbecue/,'summer hits'],
+ [/kerst/,'kerst hits'],[/apres|après|ski|schlager|hutten|hütten/,'apres ski'],[/carnaval/,'carnaval'],
+ [/kind|kinderen|kids/,'kinderliedjes'],[/klassiek|orkest/,'classical'],[/piano/,'piano'],[/akoest|unplugged/,'acoustic'],
+ [/hip ?hop|rap/,'hip hop'],[/reggae/,'reggae'],[/latin|salsa|reggaeton/,'latin hits'],[/country/,'country'],[/rijden|auto|onderweg|roadtrip|road trip/,'road trip'],
+ [/hits|top ?40|radio|nieuw/,'top hits']];
+function localTerms(desc){const t=desc.toLowerCase();const out=[];for(const [re,term] of DICT)if(re.test(t)&&!out.includes(term))out.push(term);return out}
+/* ================= Claude (eigen sleutel, enkel op dit toestel) ================= */
+let AK=load('jb.ak','');
+const SYS='Je helpt Jonas, een Vlaamse vakman (Bree, België), muziek kiezen voor zijn Spotify-jukebox, vaak in de auto. Je zet zijn korte omschrijving om naar Spotify-zoekopdrachten die echt goede resultaten geven. Denk aan Vlaamse en Nederlandse context (bv. meezingers, schlagers, carnaval, Vlaamse hits) als dat past. Zoekopdrachten zijn kort (1-4 woorden), mogen Spotify-filters gebruiken zoals genre:"deep house" of year:1990-1999, en zijn meestal in het Engels tenzij Nederlandstalige muziek gevraagd wordt.';
+async function claude(prompt,schema){if(!AK)throw new Error('Geen Claude-sleutel ingesteld');
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':AK,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
+  body:JSON.stringify({model:'claude-opus-5-5',max_tokens:4000,output_config:{effort:'low',format:{type:'json_schema',schema}},fallbacks:'default',system:SYS,messages:[{role:'user',content:prompt}]})});
+ const j=await r.json().catch(()=>null);
+ if(!r.ok)throw new Error(r.status===401?'Claude-sleutel ongeldig':r.status===429?'Claude: te veel aanvragen, probeer zo opnieuw':(j?.error?.message||('Claude-fout '+r.status)));
+ if(j.stop_reason==='refusal')throw new Error('Claude weigerde deze vraag');
+ const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('Claude gaf geen bruikbaar antwoord');return JSON.parse(m[0])}
+const SCH_DESC={type:'object',additionalProperties:false,required:['name','playlist_query','track_queries','color'],properties:{
+ name:{type:'string',description:'Korte moodnaam in het Nederlands, max 3 woorden'},playlist_query:{type:'string',description:'Zoekopdracht om een passende Spotify-playlist te vinden'},
+ track_queries:{type:'array',items:{type:'string'},description:'2 tot 4 zoekopdrachten voor losse nummers'},color:{type:'string',description:'Hex-kleur #rrggbb die bij de sfeer past, donker genoeg voor witte tekst'}}};
+const SCH_ASK={type:'object',additionalProperties:false,required:['mood_id','label','track_queries'],properties:{
+ mood_id:{type:'string',description:'id van een bestaande mood als die echt goed past, anders lege string'},label:{type:'string',description:'Korte naam voor wat er speelt, max 4 woorden, Nederlands'},
+ track_queries:{type:'array',items:{type:'string'},description:'2 tot 4 zoekopdrachten voor losse nummers die passen bij de vraag'}}};
+async function descToTerms(desc){
+ if(AK){try{const r=await claude('Omschrijving van een nieuwe mood: "'+desc+'"',SCH_DESC);
+   return {terms:[r.playlist_query,...(r.track_queries||[])].filter(Boolean),q:r.playlist_query,tq:(r.track_queries||[]).slice(0,4),name:r.name,color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:null,src:'Claude'}}
+  catch(e){toast(e.message+', ik gebruik de woordenlijst')}}
+ return {terms:localTerms(desc),src:'woordenlijst'}}
+function showAk(){$('askF').hidden=!AK;$('akStat').textContent=AK?'Gekoppeld. Je kunt nu op het hoofdscherm typen of inspreken waar je zin in hebt.':'Niet gekoppeld: de app gebruikt de ingebouwde woordenlijst.';$('akIn').value=''}
+$('akSave').onclick=async()=>{const k=$('akIn').value.trim();if(!k){toast('Plak eerst je sleutel');return}const old=AK;AK=k;$('akStat').textContent='Testen…';
+ try{await claude('Omschrijving van een nieuwe mood: "rustige zondagochtend"',SCH_DESC);save('jb.ak',AK);showAk();toast('Claude werkt')}catch(e){AK=old;$('akStat').textContent='Test mislukt: '+e.message}};
+$('akDel').onclick=()=>{AK='';save('jb.ak','');showAk();toast('Sleutel gewist')};
+$('askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('askQ').value.trim();if(!q)return;$('askB').disabled=true;$('askQ').blur();
+ try{const t=new Date();const list=MOODS.map(m=>m.id+': '+m.n+' ('+m.q+')').join('\n');
+  const r=await claude('Bestaande moods:\n'+list+'\n\nHet is nu '+t.toLocaleDateString('nl-BE',{weekday:'long'})+' '+t.getHours()+' uur.\nJonas zegt: "'+q+'"\nKies een bestaande mood als die echt goed past, of stel zelf zoekopdrachten voor.',SCH_ASK);
+  const m=r.mood_id&&MOODS.find(x=>x.id===r.mood_id);
+  if(m){toast('Claude kiest: '+m.n);S.playMood(m.id)}else S.playTerms(r.label||q,(r.track_queries||[]).slice(0,4));
+  $('askQ').value=''}catch(er){toast(er.message)}finally{$('askB').disabled=false}});
+showAk();
+$('mGen').onclick=async()=>{const d=$('mDesc').value.trim();if(!d){toast('Schrijf eerst een korte omschrijving');return}
+ $('mGen').disabled=true;try{const r=await descToTerms(d);
+  if(!r.terms.length){toast('Geen bekende woorden gevonden, vul zelf een zoekterm in');return}
+  $('mQ').value=r.q||r.terms.slice(0,2).join(' ');$('mTq').value=(r.tq&&r.tq.length?r.tq:r.terms.slice(0,4)).join(', ');if(!$('mN').value.trim())$('mN').value=(r.name||d).slice(0,30);if(r.color&&mEdit==null)$('mC').value=r.color;
+  toast('Zoektermen ingevuld ('+r.src+')')}catch(e){toast(e.message)}finally{$('mGen').disabled=false}};
+
 /* ================= moods aanpassen ================= */
 let mEdit=null,mDel=null;
-function refreshMoods(){saveMoods();drawTiles();if(S.token){const o=$('setup').open;render();$('setup').open=o}renderMoods()}
+function refreshMoods(){saveMoods();drawTiles();drawGuess();if(S.token){const o=$('setup').open;render();$('setup').open=o}renderMoods()}
 function renderMoods(){$('mList').innerHTML=MOODS.map((m,i)=>`<li><span style="border-left:6px solid ${m.c};padding-left:8px;font-weight:600">${esc(m.n)}</span>
  <button class="x" data-up="${i}" aria-label="Omhoog" ${i?'':'disabled'}>↑</button><button class="x" data-dn="${i}" aria-label="Omlaag" ${i<MOODS.length-1?'':'disabled'}>↓</button>
  <button class="x" data-ed="${i}">Wijzig</button><button class="x" data-rm="${i}">${mDel===i?'Zeker?':'✕'}</button></li>`).join('')}
@@ -330,12 +427,12 @@ $('mList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(d.rm){const i=+d.rm;if(mDel!==i){mDel=i;renderMoods();return}
   if(MOODS.length<2){toast('Minstens één mood nodig');return}const gone=MOODS.splice(i,1)[0];mDel=null;if(cur===gone.id)cur=null;refreshMoods();toast(gone.n+' verwijderd')}});
 function openMForm(i){mEdit=i;mDel=null;const m=i==null?{n:'',c:'#2f6df6',q:'',tq:[],sc:''}:MOODS[i];
- $('mFormT').textContent=i==null?'Nieuwe mood':'Wijzig '+m.n;$('mN').value=m.n;$('mC').value=m.c;$('mQ').value=m.q;$('mTq').value=(m.tq||[]).join(', ');
+ $('mFormT').textContent=i==null?'Nieuwe mood':'Wijzig '+m.n;$('mN').value=m.n;$('mC').value=m.c;$('mQ').value=m.q;$('mDesc').value=m.d||'';$('mTq').value=(m.tq||[]).join(', ');
  $('mForm').hidden=false;$('mN').focus();$('mForm').scrollIntoView({behavior:'smooth',block:'center'})}
 $('mAdd').onclick=()=>openMForm(null);
 $('mCancel').onclick=()=>{$('mForm').hidden=true;mEdit=null};
 $('mForm').addEventListener('submit',e=>{e.preventDefault();const n=$('mN').value.trim();if(!n){toast('Geef een naam');return}
- const q=$('mQ').value.trim()||n;const m=cleanM({id:mEdit==null?'u'+Date.now().toString(36):MOODS[mEdit].id,n,c:$('mC').value,q,
+ const q=$('mQ').value.trim()||n;const m=cleanM({id:mEdit==null?'u'+Date.now().toString(36):MOODS[mEdit].id,n,c:$('mC').value,q,d:$('mDesc').value.trim(),
   tq:$('mTq').value.split(',').map(x=>x.trim()).filter(Boolean)});
  if(!m.tq.length)m.tq=[q];
  if(mEdit==null)MOODS.push(m);else{const old=MOODS[mEdit];if(old.q!==m.q&&pins[m.id]?.auto){delete pins[m.id];save(PK,pins)}MOODS[mEdit]=m}
@@ -344,7 +441,7 @@ $('mReset').onclick=()=>{if($('mReset').dataset.sure!=='1'){$('mReset').dataset.
  MOODS=DEF_MOODS.map(m=>({...m}));$('mReset').dataset.sure='';$('mReset').textContent='Standaardmoods terug';refreshMoods();toast('Standaardmoods hersteld')};
 renderMoods();
 
-drawTiles();S.init();
+drawTiles();drawGuess();S.init();
 if(!S.refresh&&!new URLSearchParams(location.search).get('code'))$('setup').open=true;
 }
 </script>
