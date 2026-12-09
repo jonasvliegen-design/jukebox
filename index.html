@@ -109,13 +109,14 @@ body{background:#08090c}
 .tile.on{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 50%,transparent),0 10px 30px color-mix(in srgb,var(--c) 55%,transparent)}
 .card,details.card{background:rgba(20,22,28,.6);border-color:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 @media(max-width:420px){.gs{grid-template-columns:1fr 1fr}.g:first-child{grid-column:1/-1;min-height:84px}}
+.more{align-self:flex-start;margin-top:8px;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;background:color-mix(in srgb,var(--glow) 30%,rgba(255,255,255,.06));border:1px solid color-mix(in srgb,var(--glow) 60%,transparent);color:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v9</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v10</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -126,7 +127,7 @@ body{background:#08090c}
   <section id="car" hidden>
     <div class="np" id="np">
       <img id="art" alt="" hidden>
-      <div class="npTxt"><small id="npM">Nu speelt</small><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span></div>
+      <div class="npTxt"><small id="npM">Nu speelt</small><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span><button class="more" id="more" hidden>&#x2665;&#xFE0E; Meer van dit</button></div>
     </div>
     <div class="ctl">
       <button id="prev" aria-label="Vorige">&#x23EE;&#xFE0E;</button>
@@ -252,7 +253,7 @@ const S={
   const ok=d.filter(x=>!x.is_restricted);this.dev=ok.find(x=>x.is_active)||ok.find(x=>x.type==='Smartphone')||ok[0]||null;showDev();return this.dev},
  async poll(){try{const st=await this.api('/me/player');
   if(st?.device){this.dev=st.device;showDev()}else await this.pickDev();
-  const it=st?.item;setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
+  const it=st?.item;S.item=it||null;$('more').hidden=!it;setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
   $('npA').textContent=it?(it.artists||[]).map(a=>a.name).join(', '):(this.dev?'Tik op een mood':'Open Spotify op je gsm');
   if(st?.context?.uri){const m=Object.keys(pins).find(k=>pins[k]?.uri===st.context.uri);if(m&&m!==cur){cur=m;save('jb.cur',cur);drawTiles()}}
  }catch(e){}},
@@ -308,7 +309,7 @@ function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_activ
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v9, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v10, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -473,7 +474,26 @@ $('askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('askQ
   if(m){toast('Claude kiest: '+m.n);S.playMood(m.id)}else S.playTerms(r.label||q,(r.track_queries||[]).slice(0,4));
   $('askQ').value=''}catch(er){toast(er.message)}finally{$('askB').disabled=false}});
 showAk();
-$('mGen').onclick=async()=>{const d=$('mDesc').value.trim();if(!d){toast('Schrijf eerst een korte omschrijving');return}
+
+
+/* ================= meer van dit ================= */
+const SCH_MORE={type:'object',additionalProperties:false,required:['track_queries'],properties:{
+ track_queries:{type:'array',items:{type:'string'},description:'5 tot 8 Spotify-zoekopdrachten voor vergelijkbare nummers, bij voorkeur artist:"Naam" van gelijkaardige artiesten, of track:"titel" artist:"naam" voor specifieke nummers'}}};
+$('more').onclick=async()=>{const it=S.item;if(!it){toast('Er speelt niets');return}const b=$('more');b.disabled=true;
+ try{const art=(it.artists||[]).map(a=>a.name);const yr=parseInt(it.album?.release_date)||0;let qs=[];
+  if(AK){try{const r=await claude('Er speelt nu "'+it.name+'" van '+art.join(', ')+(yr?' ('+yr+')':'')+'. Jonas wil meer muziek in die stijl en sfeer. Geef zoekopdrachten voor vergelijkbare nummers van vooral andere, gelijkaardige artiesten.',SCH_MORE);qs=(r.track_queries||[]).slice(0,8)}catch(e){toast(e.message)}}
+  if(art[0])qs.push('artist:"'+art[0]+'"');
+  if(!AK&&yr){const y0=Math.floor(yr/5)*5;qs.push('artist:"'+(art[1]||art[0])+'"','year:'+y0+'-'+(y0+4)+' '+(it.name.split(/[\s(]/)[0]||''))}
+  toast('Meer zoeken zoals '+it.name+'…');
+  const res=await Promise.all(qs.map(q=>S.api('/search?type=track&limit=5&q='+encodeURIComponent(q)).catch(()=>null)));
+  const seen=new Set([it.uri]),names=new Set([it.name.toLowerCase()]),out=[];let same=0;
+  for(const j of res)for(const t of (j?.tracks?.items||[])){if(!t||seen.has(t.uri)||names.has(t.name.toLowerCase()))continue;
+   const isSame=t.artists?.[0]?.name===art[0];if(isSame&&same>=4)continue;if(isSame)same++;seen.add(t.uri);names.add(t.name.toLowerCase());out.push(t.uri)}
+  for(let i=out.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[out[i],out[k]]=[out[k],out[i]]}
+  const pick=out.slice(0,15);if(!pick.length){toast('Niets gevonden');return}
+  let n=0;for(const u of pick){try{await S.api('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});n++}catch(e){if(!n)throw e;break}}
+  toast(n+' nummers zoals dit staan in de wachtrij'+(AK?'':' (met Claude worden ze gevarieerder)'))
+ }catch(e){toast(e.message)}finally{b.disabled=false}};$('mGen').onclick=async()=>{const d=$('mDesc').value.trim();if(!d){toast('Schrijf eerst een korte omschrijving');return}
  $('mGen').disabled=true;try{const r=await descToTerms(d);
   if(!r.terms.length){toast('Geen bekende woorden gevonden, vul zelf een zoekterm in');return}
   $('mQ').value=r.q||r.terms.slice(0,2).join(' ');$('mTq').value=(r.tq&&r.tq.length?r.tq:r.terms.slice(0,4)).join(', ');if(!$('mN').value.trim())$('mN').value=(r.name||d).slice(0,30);if(r.color&&mEdit==null)$('mC').value=r.color;
