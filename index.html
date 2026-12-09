@@ -43,7 +43,8 @@ h1{font-size:clamp(24px,5vw,36px)}h2{font-size:20px;margin-bottom:10px}
 .sheet button{flex-direction:column;align-items:flex-start;text-align:left;padding:12px 14px;min-height:60px;gap:2px}
 .sheet button.sel{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
 .sheet small{color:var(--mut);font-weight:400;font-size:13px}
-.tile{align-items:stretch;overflow:hidden}.tile>span:not(.eq){overflow-wrap:anywhere;hyphens:auto}
+[hidden]{display:none!important}
+.tile{align-items:stretch;overflow:hidden}.tile>span:not(.eq){overflow-wrap:break-word;hyphens:manual;font-size:var(--fs,clamp(15px,4.1vw,21px));letter-spacing:-.01em}
 .tile small{font:500 13px/1.3 Inter,sans-serif;opacity:.9;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;width:100%;text-align:left}
 .tile.on{outline:4px solid #fff;outline-offset:-4px}
 .tile .eq{position:absolute;top:14px;right:14px;display:none;gap:3px;align-items:flex-end;height:18px}
@@ -80,12 +81,41 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw;font-weight:600;z-index:9}
 .toast.on{opacity:1}
 @media(max-width:600px){.map .r{grid-template-columns:90px minmax(0,1fr) auto}}
+/* ---- v9: sfeer ---- */
+:root{--glow:#2f6df6}
+body{background:#08090c}
+.amb{position:fixed;inset:-10%;z-index:-1;background:radial-gradient(60% 45% at 50% 0%,color-mix(in srgb,var(--glow) 55%,transparent),transparent 70%),radial-gradient(50% 40% at 100% 100%,color-mix(in srgb,var(--glow) 25%,transparent),transparent 70%),#08090c;transition:background .8s}
+.amb::after{content:"";position:absolute;inset:0;background-image:var(--art,none);background-size:cover;background-position:center;filter:blur(60px) saturate(1.4);opacity:.35;transition:opacity .8s}
+.wrap{position:relative}
+.np{display:flex;gap:14px;align-items:center;padding:14px;border-radius:22px;background:rgba(20,22,28,.55);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);margin-bottom:10px}
+.np img{width:clamp(72px,22vw,110px);aspect-ratio:1;border-radius:14px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.5);flex:none}
+.npTxt{display:flex;flex-direction:column;min-width:0}
+.npTxt small{font:700 12px Inter,sans-serif;color:var(--glow);filter:brightness(1.6);letter-spacing:.02em}
+.npTxt b{font:800 clamp(19px,5vw,26px)/1.15 Syne,sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.npTxt span{color:var(--mut);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctl button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ctl button.pri{background:var(--glow);border-color:transparent;box-shadow:0 8px 24px color-mix(in srgb,var(--glow) 45%,transparent)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}
+.sec h2{font-size:17px;margin:0;color:var(--mut);font-family:Inter,sans-serif;font-weight:700}
+.ghost{background:transparent;border-color:rgba(255,255,255,.15)}
+.gs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.g{position:relative;overflow:hidden;border:0;border-radius:18px;min-height:96px;padding:12px;color:#fff;text-align:left;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;
+ background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.28),transparent 55%),linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 50%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--c) 35%,transparent)}
+.g b{font:800 18px/1.1 Syne,sans-serif;overflow-wrap:anywhere}.g small{font:500 12px/1.25 Inter,sans-serif;opacity:.9}
+.g:first-child b{font-size:22px}
+.ask{margin-top:10px}.ask input{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+.tile{background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.25),transparent 50%),linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 45%,#000));box-shadow:0 6px 18px color-mix(in srgb,var(--c) 30%,transparent),inset 0 -3px 0 rgba(0,0,0,.25)}
+.tile::after{content:attr(data-i);position:absolute;right:-6px;bottom:-26px;font:800 96px/1 Syne,sans-serif;color:rgba(255,255,255,.1);pointer-events:none}
+.tile.on{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 50%,transparent),0 10px 30px color-mix(in srgb,var(--c) 55%,transparent)}
+.card,details.card{background:rgba(20,22,28,.6);border-color:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+@media(max-width:420px){.gs{grid-template-columns:1fr 1fr}.g:first-child{grid-column:1/-1;min-height:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v8</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v9</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -94,15 +124,20 @@ code{background:#000;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;fo
   </section>
 
   <section id="car" hidden>
-    <button class="guess" id="guess"><span><small id="gWhy">Mijn gok voor nu</small><b id="gName">…</b></span><span class="gGo">&#x25B6;&#xFE0E;</span></button>
-    <form id="askF" class="row" hidden style="margin-bottom:10px"><input id="askQ" placeholder="Waar heb je zin in? bv. moe van de werf, iets rustigs" style="flex:1 1 200px"><button class="pri" type="submit" id="askB">Speel</button></form>
-    <div class="tiles" id="tiles"></div>
-    <div class="now" style="margin-top:12px"><div style="flex:1;min-width:0"><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span></div></div>
-    <div class="ctl" style="margin-top:10px">
+    <div class="np" id="np">
+      <img id="art" alt="" hidden>
+      <div class="npTxt"><small id="npM">Nu speelt</small><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span></div>
+    </div>
+    <div class="ctl">
       <button id="prev" aria-label="Vorige">&#x23EE;&#xFE0E;</button>
       <button id="pp" class="pri" aria-label="Afspelen of pauzeren">&#x23EF;&#xFE0E;</button>
       <button id="next" aria-label="Volgende">&#x23ED;&#xFE0E;</button>
     </div>
+    <div class="sec"><h2>Mijn gok voor nu</h2><button class="x ghost" id="gMore" aria-label="Andere voorstellen">Andere &#x21BB;&#xFE0E;</button></div>
+    <div class="gs" id="gs"></div>
+    <form id="askF" class="row ask" hidden><input id="askQ" placeholder="Waar heb je zin in? bv. moe van de werf, iets rustigs" style="flex:1 1 200px"><button class="pri" type="submit" id="askB">Speel</button></form>
+    <div class="sec"><h2>Alle moods</h2></div>
+    <div class="tiles" id="tiles"></div>
     <div class="row" style="margin-top:10px"><button id="diag" class="x">Test verbinding</button><button id="diagCp" class="x" hidden>Kopieer resultaat</button></div>
     <pre id="diagOut" hidden style="white-space:pre-wrap;background:#000;border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"></pre>
   </section>
@@ -160,7 +195,16 @@ const DEF_MOODS=[
  {id:'rijden',tq:['road trip','driving rock'],n:'Onderweg',c:'#2b8a3e',q:'road trip hits',sc:'driving mix'},
  {id:'avond',tq:['genre:jazz','late night jazz'],n:'Late avond',c:'#364fc7',q:'late night jazz',sc:'late night jazz mix'},
  {id:'carnaval',tq:['carnaval','schlager carnaval'],n:'Carnaval',c:'#f08c00',q:'carnaval hits',sc:'carnaval mix'},
- {id:'hscarnaval',tq:['hardstyle carnaval','hardstyle remix'],n:'Hardstyle carnaval',c:'#c92a2a',q:'hardstyle carnaval',sc:'hardstyle carnaval mix'}
+ {id:'hscarnaval',tq:['hardstyle carnaval','hardstyle remix'],n:'Hardstyle carnaval',c:'#c92a2a',q:'hardstyle carnaval',sc:'hardstyle carnaval mix'},
+ {id:'ochtend',tq:['morning acoustic','feel good morning'],n:'Goeiemorgen',c:'#e8590c',q:'morning coffee acoustic',sc:''},
+ {id:'workout',tq:['workout hits','gym motivation'],n:'Workout',c:'#e03131',q:'workout hits',sc:''},
+ {id:'vlaams',tq:['vlaamse hits','nederlandstalige meezingers'],n:'Vlaamse meezingers',c:'#d9480f',q:'vlaamse meezingers',sc:''},
+ {id:'zomer',tq:['summer hits','tropical house'],n:'Zomer & BBQ',c:'#0c8599',q:'summer hits bbq',sc:''},
+ {id:'apres',tq:['apres ski','schlager party'],n:'Après-ski',c:'#1971c2',q:'apres ski hits',sc:''},
+ {id:'kerst',tq:['christmas hits','kerstmuziek'],n:'Kerst',c:'#a51111',q:'kerst hits',sc:''},
+ {id:'romantisch',tq:['love songs','romantic ballads'],n:'Romantisch',c:'#ae3ec9',q:'love songs',sc:''},
+ {id:'regen',tq:['rainy day acoustic','melancholic indie'],n:'Regenachtig',c:'#495057',q:'rainy day',sc:''},
+ {id:'hiphop',tq:['genre:hip-hop','rap hits'],n:'Hip hop',c:'#5c940d',q:'hip hop hits',sc:''}
 ];
 const $=s=>document.getElementById(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -170,6 +214,10 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const okC=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#555555';
 const cleanM=m=>({id:String(m.id).replace(/[^a-z0-9_-]/gi,''),n:String(m.n||'Mood').slice(0,40),c:okC(m.c),q:String(m.q||m.n||''),tq:(Array.isArray(m.tq)?m.tq:[]).map(String).filter(Boolean).slice(0,4),d:String(m.d||'').slice(0,300)});
 let MOODS=load('jb.moods',null);MOODS=Array.isArray(MOODS)&&MOODS.length?MOODS.map(cleanM).filter(m=>m.id):DEF_MOODS.map(m=>({...m}));
+/* nieuwe standaardmoods (v9) ook toevoegen aan een eigen lijst */
+if(load('jb.defv',1)<2){const NEW2=['ochtend','workout','vlaams','zomer','apres','kerst','romantisch','regen','hiphop'];
+ for(const id of NEW2)if(!MOODS.find(m=>m.id===id)){const d=DEF_MOODS.find(m=>m.id===id);if(d)MOODS.push({...d})}
+ save('jb.defv',2);if(load('jb.moods',null))save('jb.moods',MOODS)}
 const saveMoods=()=>save('jb.moods',MOODS);
 const MD=id=>MOODS.find(m=>m.id===id)||MOODS[0];
 
@@ -204,7 +252,7 @@ const S={
   const ok=d.filter(x=>!x.is_restricted);this.dev=ok.find(x=>x.is_active)||ok.find(x=>x.type==='Smartphone')||ok[0]||null;showDev();return this.dev},
  async poll(){try{const st=await this.api('/me/player');
   if(st?.device){this.dev=st.device;showDev()}else await this.pickDev();
-  const it=st?.item;$('npT').textContent=it?it.name:'Niets aan het spelen';
+  const it=st?.item;setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
   $('npA').textContent=it?(it.artists||[]).map(a=>a.name).join(', '):(this.dev?'Tik op een mood':'Open Spotify op je gsm');
   if(st?.context?.uri){const m=Object.keys(pins).find(k=>pins[k]?.uri===st.context.uri);if(m&&m!==cur){cur=m;save('jb.cur',cur);drawTiles()}}
  }catch(e){}},
@@ -260,7 +308,7 @@ function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_activ
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v8, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v9, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -271,7 +319,9 @@ $('diagCp').onclick=()=>{try{navigator.clipboard.writeText($('diagOut').textCont
 
 /* ================= autoscherm ================= */
 function drawTiles(){
- $('tiles').innerHTML=MOODS.map(m=>`<button class="tile${m.id===cur?' on':''}" style="--c:${m.c}" data-m="${m.id}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(m.n)}</span><small>${esc(modes[m.id]==='mix'?'Songs mixen':pins[m.id]?(pins[m.id].name+(pins[m.id].auto?' (auto)':'')):'Kiest automatisch')}</small></button>`).join('');
+ document.documentElement.style.setProperty('--glow',cur&&MOODS.find(m=>m.id===cur)?MD(cur).c:'#2f6df6');
+ const mm=cur&&MOODS.find(m=>m.id===cur);$('npM').textContent=mm?'Nu speelt · '+mm.n:'Nu speelt';
+ $('tiles').innerHTML=MOODS.map(m=>`<button class="tile${m.id===cur?' on':''}" style="--c:${m.c};${(L=>L>10?'--fs:clamp(12px,3.3vw,17px)':L>7?'--fs:clamp(13.5px,3.7vw,19px)':'')(Math.max(...m.n.split(/\s+/).map(w=>w.length)))}" data-m="${m.id}" data-i="${esc((m.n.match(/[A-Za-zÀ-ÿ0-9]/)||['♪'])[0].toUpperCase())}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(m.n)}</span><small>${esc(modes[m.id]==='mix'?'Songs mixen':pins[m.id]?(pins[m.id].name+(pins[m.id].auto?' (auto)':'')):'Kiest automatisch')}</small></button>`).join('');
 }
 /* tik = afspelen, dubbeltik = andere playlist/nieuwe mix, lang indrukken = keuzemenu */
 {let lpT=null,lpFired=false,sx=0,sy=0,tapT=null,tapId=null;
@@ -339,28 +389,43 @@ function render(){
 /* ================= mood raden ================= */
 let hist=load('jb.hist',[]);if(!Array.isArray(hist))hist=[];
 function logHist(id){const t=new Date();hist.push({m:id,h:t.getHours(),d:t.getDay(),t:+t});hist=hist.slice(-300);save('jb.hist',hist)}
-const RULES=[ /* [dagen, van, tot, mood-ids op volgorde van voorkeur, uitleg] */
- [[5,6],19,24,['feest','carnaval','retro'],'het is weekend-avond'],
- [[6,0],10,18,['chill','retro','rijden'],'weekend overdag'],
- [[1,2,3,4,5],6,9,['rijden','werf'],'ochtend, op weg naar de werf'],
- [[1,2,3,4,5],9,16,['werf','focus'],'werkuren'],
- [[1,2,3,4,5],16,19,['rijden','chill'],'op weg naar huis'],
- [[0,1,2,3,4,5,6],19,22,['chill','deep'],'rustige avond'],
- [[0,1,2,3,4,5,6],22,24,['avond','deep'],'late avond'],
- [[0,1,2,3,4,5,6],0,6,['avond'],'nacht']];
-function guessMood(){const t=new Date(),h=t.getHours(),d=t.getDay(),we=d===0||d===6,ids=new Set(MOODS.map(m=>m.id));
- /* 1. wat je zelf vaak kiest rond dit uur, recent weegt zwaarder */
- const sc={};for(const x of hist){if(!ids.has(x.m))continue;const dh=Math.min(Math.abs(x.h-h),24-Math.abs(x.h-h));if(dh>1)continue;
-  if(((x.d===0||x.d===6))!==we)continue;const age=(Date.now()-x.t)/864e5;sc[x.m]=(sc[x.m]||0)+(dh?0.5:1)*Math.max(0.2,1-age/60)}
- const best=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];
- if(best&&best[1]>=1.5)return{id:best[0],why:'Je kiest dit vaak rond '+h+' uur'};
- /* 2. vaste regels op tijdstip en dag */
- for(const [days,a,b,list,why] of RULES)if(days.includes(d)&&h>=a&&h<b){const f=list.find(x=>ids.has(x));if(f)return{id:f,why:'Gok: '+why}}
- return{id:MOODS[0].id,why:'Gok'}}
-let gCur=null;
-function drawGuess(){const g=guessMood();gCur=g.id;const m=MD(g.id);$('guess').style.setProperty('--c',m.c);$('gName').textContent=m.n;$('gWhy').textContent=g.why+' · tik om te spelen'}
-$('guess').onclick=()=>{if(gCur)S.playMood(gCur)};
-setInterval(drawGuess,5*60000);
+function setArt(u){const ok=typeof u==='string'&&/^https:\/\/[^"'()\s]+$/.test(u);$('art').hidden=!ok;if(ok&&$('art').src!==u)$('art').src=u;$('amb').style.setProperty('--art',ok?'url("'+u+'")':'none')}
+/* weer in Bree (Open-Meteo, zonder sleutel), 30 min bewaard */
+let wx=load('jb.wx',null);
+async function getWx(){if(wx&&Date.now()-wx.t<18e5)return wx;try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=51.14&longitude=5.6&current=weather_code,temperature_2m,is_day');const j=await r.json();
+ wx={t:Date.now(),code:j.current.weather_code,temp:j.current.temperature_2m};save('jb.wx',wx);drawGuess()}catch(e){}return wx}
+/* [dagen, van, tot, moods op volgorde, uitleg] */
+const RULES=[
+ [[1,2,3,4,5],6,9,['ochtend','rijden','werf'],'ochtend, op weg naar de werf'],
+ [[1,2,3,4,5],9,16,['werf','focus','retro'],'werkuren'],
+ [[1,2,3,4,5],16,19,['rijden','workout','chill'],'op weg naar huis'],
+ [[5,6],19,24,['feest','vlaams','hscarnaval','carnaval'],'weekend-avond'],
+ [[0],8,13,['ochtend','chill'],'zondagochtend'],
+ [[6,0],10,19,['chill','zomer','retro','vlaams'],'weekend overdag'],
+ [[0,1,2,3,4],19,22,['chill','deep','romantisch'],'rustige avond'],
+ [[0,1,2,3,4,5,6],22,24,['avond','deep','romantisch'],'late avond'],
+ [[0,1,2,3,4,5,6],0,6,['avond','deep'],'nacht']];
+function rankMoods(){const t=new Date(),h=t.getHours(),d=t.getDay(),mo=t.getMonth()+1,we=d===0||d===6,ids=new Set(MOODS.map(m=>m.id));
+ const sc={},why={};const add=(id,v,w)=>{if(!ids.has(id))return;sc[id]=(sc[id]||0)+v;if(!why[id]||v>why[id][0])why[id]=[v,w]};
+ for(const x of hist){const dh=Math.min(Math.abs(x.h-h),24-Math.abs(x.h-h));if(dh>1||((x.d===0||x.d===6)!==we))continue;
+  const age=(Date.now()-x.t)/864e5;add(x.m,(dh?0.6:1.2)*Math.max(0.2,1-age/60),'je kiest dit vaak rond '+h+' uur')}
+ for(const [days,a,b,list,w] of RULES)if(days.includes(d)&&h>=a&&h<b)list.forEach((id,i)=>add(id,3-i*0.6,w));
+ if(mo===12)add('kerst',2.5,'het is december');
+ if(mo<=3&&we)add('apres',1.6,'skiseizoen');
+ if((mo===2||mo===3)&&(we||d===5))[['carnaval',2],['hscarnaval',1.8]].forEach(([id,v])=>add(id,v,'carnavalstijd'));
+ if(mo>=6&&mo<=8)add('zomer',we?2.2:1.2,'zomer');
+ if(wx){const c=wx.code;if([51,53,55,61,63,65,80,81,82,95].includes(c))add('regen',2.4,'het regent in Bree');
+  else if(c<=2&&wx.temp>=22)add('zomer',2,'zonnig en '+Math.round(wx.temp)+'°');
+  else if([71,73,75,85,86].includes(c))add('apres',1.5,'het sneeuwt')}
+ const r=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(id=>({id,why:why[id][1]}));
+ for(const m of MOODS)if(!r.find(x=>x.id===m.id))r.push({id:m.id,why:'ook een optie'});
+ return r}
+let gOff=0,gList=[];
+function drawGuess(){gList=rankMoods();if(gOff>=gList.length)gOff=0;const show=[0,1,2].map(i=>gList[(gOff+i)%gList.length]).filter(Boolean);
+ $('gs').innerHTML=show.map((g,i)=>{const m=MD(g.id);return `<button class="g" style="--c:${m.c}" data-m="${m.id}"><b>${esc(m.n)}</b><small>${esc(i===0&&gOff===0?'Mijn gok: '+g.why:g.why)}</small></button>`}).join('')}
+$('gs').addEventListener('click',e=>{const b=e.target.closest('.g');if(b)S.playMood(b.dataset.m)});
+$('gMore').onclick=()=>{gOff=(gOff+3)%Math.max(3,gList.length);drawGuess()};
+setInterval(()=>{getWx();drawGuess()},5*60000);getWx();
 
 /* ================= omschrijving -> zoektermen ================= */
 const DICT=[
