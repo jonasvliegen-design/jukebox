@@ -110,13 +110,25 @@ body{background:#08090c}
 .card,details.card{background:rgba(20,22,28,.6);border-color:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 @media(max-width:420px){.gs{grid-template-columns:1fr 1fr}.g:first-child{grid-column:1/-1;min-height:84px}}
 .more{align-self:flex-start;margin-top:8px;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;background:color-mix(in srgb,var(--glow) 30%,rgba(255,255,255,.06));border:1px solid color-mix(in srgb,var(--glow) 60%,transparent);color:#fff}
+.dj{position:fixed;inset:0;z-index:7;background:rgba(8,9,12,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) max(3vw,12px) calc(24px + env(safe-area-inset-bottom))}
+.djIn{max-width:900px;margin:0 auto}
+.djHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.djHead h2{font-size:28px;margin:0;color:var(--glow);filter:brightness(1.5)}
+.djE{margin-bottom:12px}.djE .sel{background:var(--glow);border-color:transparent;color:#fff}
+.djGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.djC{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.djC img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#222}
+.djC b{font-size:15px;line-height:1.25}.djC span{color:var(--mut);font-size:13px}.djC i{font-style:normal;font-size:12px;color:#cfd3da;opacity:.85}
+.djC .row{margin-top:auto}.djC button{flex:1;min-height:42px;padding:0 8px;font-size:14px}
+.djC.q{outline:2px solid var(--glow)}.djC .pri{background:var(--glow);border-color:transparent}
+@media(max-width:420px){.djGrid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v10</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v11</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -127,7 +139,7 @@ body{background:#08090c}
   <section id="car" hidden>
     <div class="np" id="np">
       <img id="art" alt="" hidden>
-      <div class="npTxt"><small id="npM">Nu speelt</small><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span><button class="more" id="more" hidden>&#x2665;&#xFE0E; Meer van dit</button></div>
+      <div class="npTxt"><small id="npM">Nu speelt</small><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span><span class="row" style="gap:6px;margin-top:8px"><button class="more" id="more" hidden>&#x2665;&#xFE0E; Meer van dit</button><button class="more" id="djOpen" hidden>DJ &#x25B8;&#xFE0E;</button></span></div>
     </div>
     <div class="ctl">
       <button id="prev" aria-label="Vorige">&#x23EE;&#xFE0E;</button>
@@ -174,6 +186,12 @@ body{background:#08090c}
   </details>
 
 </div>
+<div class="dj" id="dj" hidden role="dialog" aria-labelledby="djT"><div class="djIn">
+  <div class="djHead"><div style="min-width:0"><h2 id="djT">DJ</h2><span class="mut" id="djNow">Kies wat er na dit nummer komt</span></div><button class="x ghost" id="djClose">Sluiten</button></div>
+  <div class="row djE" id="djE"><button class="x" data-e="calmer">Rustiger</button><button class="x sel" data-e="same">Zelfde sfeer</button><button class="x" data-e="up">Meer energie</button><button class="x" data-e="throwback">Throwback</button></div>
+  <div class="djGrid" id="djList"></div>
+  <div class="row" style="margin-top:12px"><button id="djRef">Nieuwe suggesties</button><label class="row mut"><input type="checkbox" id="djFollow" checked style="width:20px;min-height:20px"> Ververs bij elk nieuw nummer</label></div>
+</div></div>
 <div class="menu" id="menu" hidden><div class="sheet" role="dialog" aria-labelledby="menuT">
   <h2 id="menuT"></h2>
   <button data-mode="mix"><b>Songs mixen</b><small>Losse nummers van verschillende artiesten door elkaar</small></button>
@@ -253,7 +271,7 @@ const S={
   const ok=d.filter(x=>!x.is_restricted);this.dev=ok.find(x=>x.is_active)||ok.find(x=>x.type==='Smartphone')||ok[0]||null;showDev();return this.dev},
  async poll(){try{const st=await this.api('/me/player');
   if(st?.device){this.dev=st.device;showDev()}else await this.pickDev();
-  const it=st?.item;S.item=it||null;$('more').hidden=!it;setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
+  const it=st?.item;S.item=it||null;$('more').hidden=!it;$('djOpen').hidden=!it;djTrack(it);setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
   $('npA').textContent=it?(it.artists||[]).map(a=>a.name).join(', '):(this.dev?'Tik op een mood':'Open Spotify op je gsm');
   if(st?.context?.uri){const m=Object.keys(pins).find(k=>pins[k]?.uri===st.context.uri);if(m&&m!==cur){cur=m;save('jb.cur',cur);drawTiles()}}
  }catch(e){}},
@@ -309,7 +327,7 @@ function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_activ
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v10, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v11, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -475,6 +493,39 @@ $('askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('askQ
   $('askQ').value=''}catch(er){toast(er.message)}finally{$('askB').disabled=false}});
 showAk();
 
+
+/* ================= DJ-venster ================= */
+let djE='same',djFor=null,djBusy=false,djItems=[];const recent=[];
+const SCH_DJ={type:'object',additionalProperties:false,required:['suggestions'],properties:{suggestions:{type:'array',description:'8 concrete nummers die goed volgen op het huidige nummer',items:{type:'object',additionalProperties:false,required:['artist','title','why'],properties:{
+ artist:{type:'string'},title:{type:'string'},why:{type:'string',description:'Waarom dit goed volgt, max 6 woorden, Nederlands'}}}}}};
+const E_TXT={same:'dezelfde sfeer en energie',calmer:'iets rustiger, de energie wat laten zakken',up:'meer energie, opbouwen naar een hoogtepunt',throwback:'een oudere klassieker die goed aansluit'};
+function djTrack(it){if(!it)return;if(!recent.length||recent[recent.length-1].uri!==it.uri){recent.push({uri:it.uri,name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', ')});if(recent.length>6)recent.shift();
+ if(!$('dj').hidden&&$('djFollow').checked&&djFor!==it.uri)djLoad()}}
+async function djLoad(){const it=S.item;if(!it||djBusy)return;djBusy=true;djFor=it.uri;
+ $('djNow').textContent='Na: '+it.name+' · '+(it.artists||[]).map(a=>a.name).join(', ');$('djList').innerHTML='<p class="mut">Suggesties zoeken…</p>';
+ try{const art=(it.artists||[]).map(a=>a.name);const yr=parseInt(it.album?.release_date)||0;let cand=[];
+  if(AK){try{const mm=cur&&MOODS.find(m=>m.id===cur);
+    const r=await claude('Jij bent de DJ. Net gespeeld (oud naar nieuw):\n'+recent.map(x=>'- '+x.name+' – '+x.artist).join('\n')+'\nNu speelt: "'+it.name+'" van '+art.join(', ')+(yr?' ('+yr+')':'')+'.'+(mm?' Gekozen mood: '+mm.n+'.':'')+'\nStel 8 nummers voor die goed volgen, met '+E_TXT[djE]+'. Vermijd nummers die al gespeeld zijn, wissel artiesten af, en kies nummers die zeker op Spotify staan.',SCH_DJ);
+    const res=await Promise.all((r.suggestions||[]).slice(0,10).map(x=>S.api('/search?type=track&limit=1&q='+encodeURIComponent('track:"'+x.title+'" artist:"'+x.artist+'"')).then(j=>j?.tracks?.items?.[0]?{t:j.tracks.items[0],why:x.why}:S.api('/search?type=track&limit=1&q='+encodeURIComponent(x.title+' '+x.artist)).then(j2=>j2?.tracks?.items?.[0]?{t:j2.tracks.items[0],why:x.why}:null)).catch(()=>null)));
+    cand=res.filter(Boolean)}catch(e){toast(e.message)}}
+  if(cand.length<4){const qs=[['artist:"'+art[0]+'"','zelfde artiest']];if(yr){const y0=Math.floor(yr/5)*5;qs.push(['year:'+y0+'-'+(y0+4)+' '+(djE==='calmer'?'acoustic':djE==='up'?'dance':'hits'),'uit dezelfde periode'])}
+   const mm=cur&&MOODS.find(m=>m.id===cur);if(mm)qs.push([(mm.tq&&mm.tq[0])||mm.q,'past bij '+mm.n]);
+   const res=await Promise.all(qs.map(([q,w])=>S.api('/search?type=track&limit=6&q='+encodeURIComponent(q)).then(j=>(j?.tracks?.items||[]).filter(Boolean).map(t=>({t,why:w}))).catch(()=>[])));
+   cand=cand.concat(res.flat())}
+  const played=new Set(recent.map(x=>x.uri)),names=new Set(recent.map(x=>x.name.toLowerCase()));const seen=new Set();
+  djItems=cand.filter(c=>{const k=c.t.name.toLowerCase();if(played.has(c.t.uri)||names.has(k)||seen.has(c.t.uri)||seen.has(k))return false;seen.add(c.t.uri);seen.add(k);return true}).slice(0,8);
+  djRender()}catch(e){$('djList').innerHTML='';toast(e.message)}finally{djBusy=false}}
+function djRender(){$('djList').innerHTML=djItems.length?djItems.map((c,i)=>{const im=c.t.album?.images?.[1]?.url||c.t.album?.images?.[0]?.url||'';const ok=/^https:\/\/[^"'()\s]+$/.test(im);
+ return `<div class="djC${c.q?' q':''}">${ok?`<img src="${esc(im)}" alt="" loading="lazy">`:''}<b>${esc(c.t.name)}</b><span>${esc((c.t.artists||[]).map(a=>a.name).join(', '))}</span><i>${esc(c.why||'')}</i>
+ <div class="row"><button data-q="${i}" ${c.q?'disabled':''}>${c.q?'In wachtrij':'Volgende'}</button><button class="pri" data-n="${i}">Nu</button></div></div>`}).join(''):'<p class="mut">Geen suggesties gevonden. Probeer een andere sfeer.</p>'}
+$('djList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q){const c=djItems[+b.dataset.q];try{await S.api('/me/player/queue?uri='+encodeURIComponent(c.t.uri),{method:'POST'});c.q=true;djRender();toast(c.t.name+' komt hierna')}catch(er){toast(er.message)}}
+ if(b.dataset.n){const i=+b.dataset.n;const rest=djItems.filter((_,k)=>k!==i).map(c=>c.t.uri);
+  const ok=await S.start({uris:[djItems[i].t.uri,...rest]});if(!ok){toast(S.lastErr||'Afspelen lukt niet');return}toast(djItems[i].t.name+' speelt');setTimeout(()=>S.poll(),1200)}});
+$('djOpen').onclick=()=>{$('dj').hidden=false;document.body.style.overflow='hidden';if(!S.item||djFor!==S.item.uri||!djItems.length)djLoad()};
+$('djClose').onclick=()=>{$('dj').hidden=true;document.body.style.overflow=''};
+$('djRef').onclick=()=>djLoad();
+$('djE').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;djE=b.dataset.e;for(const x of $('djE').children)x.classList.toggle('sel',x===b);djLoad()});
 
 /* ================= meer van dit ================= */
 const SCH_MORE={type:'object',additionalProperties:false,required:['track_queries'],properties:{
