@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0e0f12">
 <title>Mood-jukebox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Righteous&family=Syne:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: een jukebox voor in de auto: één tik, grote vlakken, niets om te lezen tijdens het rijden.
@@ -133,12 +133,54 @@ body{background:#08090c}
 .thumb{padding:0 12px;font-size:17px}.thumb.on{background:var(--glow)}
 #relog{border:1px solid rgba(255,255,255,.15)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- v15: jukebox-uiterlijk (body.retro), uit te zetten met 'Strak uiterlijk' ---- */
+body.retro{--glow:#ffb347;background:#160a08}
+body.retro .amb{background:radial-gradient(70% 40% at 50% 0%,rgba(255,140,60,.35),transparent 70%),radial-gradient(60% 45% at 50% 100%,color-mix(in srgb,var(--glow) 30%,transparent),transparent 70%),repeating-linear-gradient(90deg,#1d0e0a 0 22px,#231109 22px 23px,#1a0c08 23px 46px),#160a08}
+body.retro .amb::after{opacity:.18}
+body.retro .top{position:relative;flex-direction:column;justify-content:center;gap:6px;padding:26px 16px 16px;text-align:center;border:5px solid transparent;border-radius:200px 200px 22px 22px/120px 120px 22px 22px;
+ background:radial-gradient(80% 100% at 50% 0%,#4a1a12,#1c0b08 75%) padding-box,linear-gradient(90deg,#ff3b6b,#ffb347,#ffe66d,#3ddc84,#38c6ff,#b26bff,#ff3b6b) border-box;background-size:100% 100%,300% 100%;animation:tube 12s linear infinite;
+ box-shadow:0 0 28px rgba(255,120,80,.35),inset 0 0 0 3px rgba(255,255,255,.08)}
+@keyframes tube{to{background-position:0 0,300% 0}}
+body.retro .top h1{font:400 clamp(34px,11vw,52px)/1 Monoton,Syne,sans-serif;color:#ffd9e2;letter-spacing:.04em;text-shadow:0 0 6px #ff3b6b,0 0 18px #ff3b6b,0 0 34px rgba(255,59,107,.6)}
+body.retro .top h1 small{display:block;font:600 11px Inter,sans-serif!important;letter-spacing:.3em;color:#ffb347!important;text-shadow:none;margin-top:6px}
+body.retro .top h1 small::before{content:"MOOD SELECTOR · "}
+body.retro .dev{justify-content:center;text-align:center;color:#e9c9a8}
+body.retro .sec h2{font:400 19px Righteous,Inter,sans-serif;color:#ffc46b;text-shadow:0 0 10px rgba(255,170,60,.55);letter-spacing:.02em}
+body.retro .ghost,body.retro .x.ghost{border-color:rgba(255,196,107,.45);color:#ffe2b0}
+body.retro .np{background:linear-gradient(180deg,rgba(60,24,16,.75),rgba(25,10,8,.8));border:2px solid #b98d5a;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 30px rgba(0,0,0,.5)}
+body.retro .np img{border-radius:50%;border:12px solid #0d0d0d;box-shadow:0 0 0 1px #3a3a3a,inset 0 0 0 1px #000,0 10px 26px rgba(0,0,0,.6);background:#0d0d0d;
+ outline:2px dashed rgba(255,255,255,.07);outline-offset:-8px}
+body.retro.playing .np img{animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.retro .npTxt small{color:#ffb347;filter:none;font-family:Righteous,Inter,sans-serif;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+body.retro .npTxt b{font-family:Righteous,Syne,sans-serif;font-weight:400}
+body.retro .more{background:rgba(255,179,71,.14);border-color:rgba(255,179,71,.6)}
+body.retro .thumb.on{background:#ffb347;color:#000}
+body.retro .ctl button{background:linear-gradient(180deg,#fafafa,#b9bec4 45%,#8c9299 55%,#e3e6e9);color:#2a2a2a;border:1px solid #5b5f64;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.5);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.retro .ctl button.pri{background:radial-gradient(circle at 50% 30%,#ff8a7a,#e0262f 45%,#8e0b14);color:#fff;border-color:#5a0710;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 0 22px rgba(255,50,50,.5),0 6px 14px rgba(0,0,0,.5)}
+body.retro .tile,body.retro .g{border:3px solid transparent;border-radius:16px;
+ background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.25),transparent 50%) padding-box,linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 50%,#000)) padding-box,linear-gradient(180deg,#fff,#9aa0a6 35%,#f0f0f0 55%,#6f747a) border-box;
+ box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
+body.retro .tile>span:not(.eq),body.retro .tile small{position:relative;z-index:1}
+body.retro .tile>span:not(.eq){font-family:Righteous,Syne,sans-serif;font-weight:400;font-size:calc(var(--fs,clamp(15px,4.1vw,21px)) * 1.15);text-shadow:0 2px 6px rgba(0,0,0,.35)}
+body.retro .tile small{padding-right:38px}
+body.retro .tile::after{content:"";right:-30px;bottom:-34px;width:96px;aspect-ratio:1;border-radius:50%;font-size:0;
+ background:radial-gradient(circle,#f3e9d2 0 5%,var(--c) 5.5% 17%,#0c0c0c 17.5% 20%,transparent 20.5%),repeating-radial-gradient(circle,#101010 0 2px,#1e1e1e 2px 3px);box-shadow:0 0 0 1px rgba(255,255,255,.08),-4px -4px 14px rgba(0,0,0,.4);opacity:.95}
+body.retro .tiles.small .tile::after{width:70px;right:-22px;bottom:-26px}
+body.retro .tile::before{content:attr(data-k);position:absolute;top:10px;right:10px;z-index:1;font:400 13px/1 Righteous,sans-serif;color:#b3121f;background:#f6edd6;border-radius:6px;padding:4px 7px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+body.retro .tile .eq{top:40px}
+body.retro .tile.on{outline:3px solid #ffe66d;outline-offset:-3px;box-shadow:0 0 0 3px rgba(255,230,109,.35),0 0 30px color-mix(in srgb,var(--c) 70%,transparent)}
+body.retro .g b{font-family:Righteous,Syne,sans-serif;font-weight:400}
+body.retro .allm,body.retro .card,body.retro details.card{background:rgba(40,18,12,.65);border-color:rgba(185,141,90,.35)}
+body.retro button.pri{background:#e0262f;border-color:#e0262f}
+.look{min-height:34px;padding:0 10px;font-size:12px;border-radius:999px}
+@media(prefers-reduced-motion:reduce){body.retro .top{animation:none}}
 </style>
 </head>
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v14</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v15</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -292,7 +334,7 @@ const S={
   const ok=d.filter(x=>!x.is_restricted);this.dev=ok.find(x=>x.is_active)||ok.find(x=>x.type==='Smartphone')||ok[0]||null;showDev();return this.dev},
  async poll(){try{const st=await this.api('/me/player');this.state=st;
   if(st?.device){this.dev=st.device;showDev()}else await this.pickDev();
-  const it=st?.item;S.item=it||null;$('more').hidden=!it;$('djOpen').hidden=!it;$('likeB').hidden=!it;$('banB').hidden=!it;$('likeB').classList.toggle('on',!!it&&likes.some(l=>l.u===it.uri));djTrack(it);setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
+  const it=st?.item;S.item=it||null;document.body.classList.toggle('playing',!!st?.is_playing);$('more').hidden=!it;$('djOpen').hidden=!it;$('likeB').hidden=!it;$('banB').hidden=!it;$('likeB').classList.toggle('on',!!it&&likes.some(l=>l.u===it.uri));djTrack(it);setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
   $('npA').textContent=it?(it.artists||[]).map(a=>a.name).join(', '):(this.dev?'Tik op een mood':'Open Spotify op je gsm');
   this.refill();
   if(st?.context?.uri){const m=Object.keys(pins).find(k=>pins[k]?.uri===st.context.uri);if(m&&m!==cur){cur=m;save('jb.cur',cur);drawTiles()}}
@@ -410,7 +452,7 @@ function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v14, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v15, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -423,7 +465,7 @@ $('diagCp').onclick=()=>{try{navigator.clipboard.writeText($('diagOut').textCont
 function drawTiles(){
  document.documentElement.style.setProperty('--glow',cur&&MOODS.find(m=>m.id===cur)?MD(cur).c:'#2f6df6');
  const mm=cur&&MOODS.find(m=>m.id===cur);$('npM').textContent=mm?'Nu speelt · '+mm.n:'Nu speelt';try{if(djAuto)$('npM').insertAdjacentHTML('beforeend','<span class="autoOn">Auto-DJ</span>')}catch(e){}
- const tileH=m=>`<button class="tile${m.id===cur?' on':''}" style="--c:${m.c};${(L=>L>10?'--fs:clamp(12px,3.3vw,17px)':L>7?'--fs:clamp(13.5px,3.7vw,19px)':'')(Math.max(...m.n.split(/\s+/).map(w=>w.length)))}" data-m="${m.id}" data-i="${esc((m.n.match(/[A-Za-zÀ-ÿ0-9]/)||['♪'])[0].toUpperCase())}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(m.n)}</span><small>${esc((modes[m.id]||(S.canPl()?'jb':'list'))!=='list'&&S.canPl()?(mpl[m.id]?'JB '+m.n+' · '+agoTxt(mpl[m.id].t):'JB-mix · nog niet gemaakt'):modes[m.id]==='mix'?'Songs mixen':pins[m.id]?(pins[m.id].name+(pins[m.id].auto?' (auto)':'')):'Kiest automatisch')}</small></button>`;
+ const tileH=m=>`<button class="tile${m.id===cur?' on':''}" data-k="${'ABCDEFGHJK'[Math.floor(MOODS.indexOf(m)/4)%10]}${MOODS.indexOf(m)%4+1}" style="--c:${m.c};${(L=>L>10?'--fs:clamp(12px,3.3vw,17px)':L>7?'--fs:clamp(13.5px,3.7vw,19px)':'')(Math.max(...m.n.split(/\s+/).map(w=>w.length)))}" data-m="${m.id}" data-i="${esc((m.n.match(/[A-Za-zÀ-ÿ0-9]/)||['♪'])[0].toUpperCase())}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(m.n)}</span><small>${esc((modes[m.id]||(S.canPl()?'jb':'list'))!=='list'&&S.canPl()?(mpl[m.id]?'JB '+m.n+' · '+agoTxt(mpl[m.id].t):'JB-mix · nog niet gemaakt'):modes[m.id]==='mix'?'Songs mixen':pins[m.id]?(pins[m.id].name+(pins[m.id].auto?' (auto)':'')):'Kiest automatisch')}</small></button>`;
  const fv=getFavs();$('tiles').innerHTML=fv.map(id=>MD(id)).map(tileH).join('');$('tilesAll').innerHTML=MOODS.filter(m=>!fv.includes(m.id)).map(tileH).join('');
 }
 /* tik = afspelen, dubbeltik = andere playlist/nieuwe mix, lang indrukken = keuzemenu */
@@ -720,6 +762,8 @@ $('mReset').onclick=()=>{if($('mReset').dataset.sure!=='1'){$('mReset').dataset.
  MOODS=DEF_MOODS.map(m=>({...m}));$('mReset').dataset.sure='';$('mReset').textContent='Standaardmoods terug';refreshMoods();toast('Standaardmoods hersteld')};
 renderMoods();
 
+function setLook(r){document.body.classList.toggle('retro',r);save('jb.look',r?'retro':'strak');$('lookB').textContent=r?'Strak uiterlijk':'Jukebox-uiterlijk';document.querySelector('meta[name=theme-color]').content=r?'#160a08':'#0e0f12'}
+setLook(load('jb.look','retro')!=='strak');$('lookB').onclick=()=>setLook(!document.body.classList.contains('retro'));
 drawTiles();drawGuess();S.init();
 if(!S.refresh&&!new URLSearchParams(location.search).get('code'))$('setup').open=true;
 }
