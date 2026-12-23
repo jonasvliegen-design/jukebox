@@ -175,12 +175,25 @@ body.retro .allm,body.retro .card,body.retro details.card{background:rgba(40,18,
 body.retro button.pri{background:#e0262f;border-color:#e0262f}
 .look{min-height:34px;padding:0 10px;font-size:12px;border-radius:999px}
 @media(prefers-reduced-motion:reduce){body.retro .top{animation:none}}
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pkC{position:relative;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;height:auto;min-height:150px;padding:8px;border-radius:14px;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.pkC img,.pkC .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#222;display:block}
+.pkC b{font-size:13px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pkC span{font:400 12px/1.2 Inter,sans-serif;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkC.ch{outline:3px solid var(--glow);outline-offset:-3px}.pkC.dim{opacity:.4}
+.pkC .ok{position:absolute;top:12px;left:12px;background:var(--glow);color:#000;font:700 12px Inter,sans-serif;border-radius:999px;padding:2px 8px}
+.pk .mut{grid-column:1/-1;margin:0}
+body.retro .pkC{background:#f6edd6;color:#2a1a10;border:3px solid transparent;background:linear-gradient(#f6edd6,#efe2c2) padding-box,linear-gradient(180deg,#fff,#9aa0a6 35%,#f0f0f0 55%,#6f747a) border-box;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+body.retro .pkC b{font-family:Righteous,Inter,sans-serif;font-weight:400;font-size:14px;color:#b3121f}
+body.retro .pkC span{color:#4a3526}
+body.retro .pkC::before{content:attr(data-k);position:absolute;top:12px;right:12px;font:400 12px/1 Righteous,sans-serif;color:#fff;background:#b3121f;border-radius:6px;padding:4px 6px;z-index:1}
+body.retro .pkC.ch{outline-color:#e0262f}
 </style>
 </head>
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v15</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v16</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -199,6 +212,7 @@ body.retro button.pri{background:#e0262f;border-color:#e0262f}
       <button id="pp" class="pri" aria-label="Afspelen of pauzeren">&#x23EF;&#xFE0E;</button>
       <button id="next" aria-label="Volgende">&#x23ED;&#xFE0E;</button>
     </div>
+    <div id="pick" hidden><div class="sec" style="margin:14px 0 8px"><h2>Kies het volgende</h2><button class="x ghost" id="pickRef" aria-label="Andere keuzes">Andere &#x21BB;&#xFE0E;</button></div><div class="pk" id="pkList"></div></div>
     <div class="sec"><h2>Mijn gok voor nu</h2><button class="x ghost" id="gMore" aria-label="Andere voorstellen">Andere &#x21BB;&#xFE0E;</button></div>
     <div class="gs" id="gs"></div>
     <form id="askF" class="row ask" hidden><input id="askQ" placeholder="Waar heb je zin in? bv. moe van de werf, iets rustigs" style="flex:1 1 200px"><button class="pri" type="submit" id="askB">Speel</button></form>
@@ -247,7 +261,8 @@ body.retro button.pri{background:#e0262f;border-color:#e0262f}
   <div class="row djE" id="djE"><button class="x" data-e="calmer">Rustiger</button><button class="x sel" data-e="same">Zelfde sfeer</button><button class="x" data-e="up">Meer energie</button><button class="x" data-e="throwback">Throwback</button></div>
   <div class="djG scroll" id="djG"></div>
   <p class="mut" id="djGen" style="margin:4px 0 10px"></p>
-  <label class="auto"><input type="checkbox" id="djAuto"> <span><b>Auto-DJ</b><small>Zet bij elk nieuw nummer zelf de beste suggestie erachter, in jouw genre. Handig in de auto.</small></span></label>
+  <label class="auto"><input type="checkbox" id="djAuto"> <span><b>Auto-DJ</b><small>Kies je zelf niets uit de 3 keuzes, dan zet Auto-DJ na 45 seconden de beste erachter, in jouw genre. Handig in de auto.</small></span></label>
+  <label class="auto"><input type="checkbox" id="pickOn"> <span><b>3 keuzes onder het nummer</b><small>Toont bij elk nummer 3 voorstellen om als volgende te kiezen. Met Claude kost dat ongeveer 1 cent per nummer.</small></span></label>
   <div class="djGrid" id="djList"></div>
   <div class="row" style="margin-top:12px"><button id="djRef">Nieuwe suggesties</button><label class="row mut"><input type="checkbox" id="djFollow" checked style="width:20px;min-height:20px"> Ververs bij elk nieuw nummer</label></div>
 </div></div>
@@ -452,7 +467,7 @@ function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v15, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v16, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -657,9 +672,10 @@ const E_TXT={same:'dezelfde sfeer en energie',calmer:'iets rustiger, de energie 
 function djGenTxt(g){$('djGen').textContent=djG!=='follow'?'Genre vast: '+GENRES.find(x=>x[0]===djG)[1]:(g.length?'Genre van dit nummer: '+g.join(', '):'Volgt het genre van het huidige nummer')}
 function drawDjG(){$('djG').innerHTML=GENRES.map(g=>`<button class="x${g[0]===djG?' sel':''}" data-g="${g[0]}">${esc(g[1])}</button>`).join('');$('djAuto').checked=djAuto;
  $('npM').querySelector('.autoOn')?.remove();if(djAuto)$('npM').insertAdjacentHTML('beforeend','<span class="autoOn">Auto-DJ</span>')}
-async function autoDj(){if(!djAuto||!S.item)return;await djLoad(true);const c=djItems.find(x=>!x.q);if(!c)return;
+let pickOn=load('jb.pick',true),pickedFor=null,autoT=null;
+async function autoDj(){if(!djAuto||!S.item||pickedFor===S.item.uri)return;if(djBusy){autoT=setTimeout(autoDj,2000);return}await djLoad(true);if(djFor!==S.item?.uri||pickedFor===S.item.uri)return;const c=djItems.find(x=>!x.q);if(!c)return;pickedFor=S.item.uri;pickRender();
  try{await S.insertNext([c.t.uri]);c.q=true;if(!$('dj').hidden)djRender();toast('Auto-DJ: hierna '+c.t.name)}catch(e){}}
-function djTrack(it){if(!it)return;if(!recent.length||recent[recent.length-1].uri!==it.uri){if(recent.length)setTimeout(autoDj,1500);recent.push({uri:it.uri,name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', ')});if(recent.length>6)recent.shift();
+function djTrack(it){if(!it)return;if(!recent.length||recent[recent.length-1].uri!==it.uri){clearTimeout(autoT);if(recent.length)autoT=setTimeout(autoDj,pickOn?45000:1500);if(pickOn){pickBusy();setTimeout(()=>djLoad(true),900)}recent.push({uri:it.uri,name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', ')});if(recent.length>6)recent.shift();
  if(!$('dj').hidden&&$('djFollow').checked&&djFor!==it.uri)djLoad()}}
 async function djLoad(silent){const it=S.item;if(!it||djBusy)return;if(silent&&djFor===it.uri&&djItems.length)return;djBusy=true;djFor=it.uri;
  $('djNow').textContent='Na: '+it.name+' · '+(it.artists||[]).map(a=>a.name).join(', ');$('djList').innerHTML='<p class="mut">Suggesties zoeken…</p>';
@@ -676,12 +692,12 @@ async function djLoad(silent){const it=S.item;if(!it||djBusy)return;if(silent&&d
    cand=cand.concat(res.flat())}
   const played=new Set(recent.map(x=>x.uri)),names=new Set(recent.map(x=>x.name.toLowerCase()));const seen=new Set();
   djItems=cand.filter(c=>{if(isJunk(c.t))return false;const k=c.t.name.toLowerCase();if(played.has(c.t.uri)||names.has(k)||seen.has(c.t.uri)||seen.has(k))return false;seen.add(c.t.uri);seen.add(k);return true}).slice(0,8);
-  djRender()}catch(e){$('djList').innerHTML='';toast(e.message)}finally{djBusy=false}}
+  djRender()}catch(e){$('djList').innerHTML='';toast(e.message)}finally{djBusy=false;pickRender()}}
 function djRender(){$('djList').innerHTML=djItems.length?djItems.map((c,i)=>{const im=c.t.album?.images?.[1]?.url||c.t.album?.images?.[0]?.url||'';const ok=/^https:\/\/[^"'()\s]+$/.test(im);
  return `<div class="djC${c.q?' q':''}">${ok?`<img src="${esc(im)}" alt="" loading="lazy">`:''}<b>${esc(c.t.name)}</b><span>${esc((c.t.artists||[]).map(a=>a.name).join(', '))}</span><i>${esc(c.why||'')}</i>
- <div class="row"><button data-q="${i}" ${c.q?'disabled':''}>${c.q?'In wachtrij':'Volgende'}</button><button class="pri" data-n="${i}">Nu</button></div></div>`}).join(''):'<p class="mut">Geen suggesties gevonden. Probeer een andere sfeer.</p>'}
+ <div class="row"><button data-q="${i}" ${c.q?'disabled':''}>${c.q?'Komt hierna':'Volgende'}</button><button class="pri" data-n="${i}">Nu</button></div></div>`}).join(''):'<p class="mut">Geen suggesties gevonden. Probeer een andere sfeer.</p>'}
 $('djList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.q){const c=djItems[+b.dataset.q];b.disabled=true;try{await S.insertNext([c.t.uri]);c.q=true;djRender();toast(c.t.name+' komt hierna')}catch(er){toast(er.message);b.disabled=false}}
+ if(b.dataset.q){const c=djItems[+b.dataset.q];b.disabled=true;try{await S.insertNext([c.t.uri]);c.q=true;pickedFor=S.item?.uri;djRender();pickRender();toast(c.t.name+' komt hierna')}catch(er){toast(er.message);b.disabled=false}}
  if(b.dataset.n){const i=+b.dataset.n;const rest=djItems.filter((_,k)=>k!==i).map(c=>c.t.uri);
   const tq=S.fillTq();const ok=await S.playList([djItems[i].t.uri,...rest],{kind:'dj',tq,label:'DJ'});if(!ok){toast(S.lastErr||'Afspelen lukt niet');return}toast(djItems[i].t.name+' speelt');setTimeout(()=>S.poll(),1200)}});
 $('djOpen').onclick=()=>{$('dj').hidden=false;document.body.style.overflow='hidden';if(!S.item||djFor!==S.item.uri||!djItems.length)djLoad()};
@@ -691,6 +707,16 @@ $('djG').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b
  const G=GENRES.find(g=>g[0]===djG);if(G&&G[2]&&S.item){toast('Genre '+G[1]+': mix maken…');S.mixTracks({tq:[G[2]]}).then(u=>u.length?S.playList(u,{kind:'genre',tq:[G[2]],label:G[1]},true).then(ok=>toast(ok?'Na dit nummer: '+G[1]:(S.lastErr||'Wisselen lukt niet'))):toast('Niets gevonden in '+G[1]))}});
 $('djAuto').onchange=()=>{djAuto=$('djAuto').checked;save('jb.djauto',djAuto);drawDjG();toast(djAuto?'Auto-DJ aan':'Auto-DJ uit');if(djAuto)autoDj()};
 drawDjG();
+function pickBusy(){$('pick').hidden=!pickOn||!S.item;$('pkList').innerHTML='<p class="mut">3 keuzes zoeken…</p>'}
+function pickRender(){$('pick').hidden=!pickOn||!S.item;if(!pickOn||!S.item)return;if(djFor!==S.item.uri){if(!djBusy)pickBusy();return}
+ const three=djItems.slice(0,3);if(!three.length){$('pkList').innerHTML='<p class="mut">Geen keuzes gevonden.</p>';return}const done=pickedFor===S.item.uri;
+ $('pkList').innerHTML=three.map((c,i)=>{const im=c.t.album?.images?.[1]?.url||c.t.album?.images?.[0]?.url||'';const ok=/^https:\/\/[^"'()\s]+$/.test(im);
+  return `<button class="pkC${c.q?' ch':done?' dim':''}" data-p="${i}" data-k="${i+1}" ${done?'disabled':''} aria-label="Als volgende: ${esc(c.t.name)}">${ok?`<img src="${esc(im)}" alt="" loading="lazy">`:'<i class="ph"></i>'}${c.q?'<em class="ok">Hierna</em>':''}<b>${esc(c.t.name)}</b><span>${esc((c.t.artists||[]).map(a=>a.name).join(', '))}</span></button>`}).join('')}
+$('pkList').addEventListener('click',async e=>{const b=e.target.closest('[data-p]');if(!b||b.disabled)return;const c=djItems[+b.dataset.p];if(!c)return;
+ pickedFor=S.item?.uri;clearTimeout(autoT);for(const x of $('pkList').children)x.disabled=true;
+ try{await S.insertNext([c.t.uri]);c.q=true;toast(c.t.name+' komt hierna');if(!$('dj').hidden)djRender()}catch(er){pickedFor=null;toast(er.message)}pickRender()});
+$('pickRef').onclick=()=>{if(pickedFor===S.item?.uri){toast('Je koos al het volgende nummer');return}pickBusy();djLoad()};
+$('pickOn').checked=pickOn;$('pickOn').onchange=()=>{pickOn=$('pickOn').checked;save('jb.pick',pickOn);if(pickOn&&S.item){if(djFor===S.item.uri)pickRender();else{pickBusy();djLoad(true)}}else $('pick').hidden=true};
 $('djE').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;djE=b.dataset.e;for(const x of $('djE').children)x.classList.toggle('sel',x===b);djLoad()});
 
 /* ================= duim, sync ================= */
