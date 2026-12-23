@@ -133,7 +133,7 @@ body{background:#08090c}
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v12</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v13</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -142,6 +142,7 @@ body{background:#08090c}
   </section>
 
   <section id="car" hidden>
+    <div class="np" id="relog" hidden style="flex-direction:column;align-items:flex-start;gap:8px"><b style="font-size:16px">Nieuw: muziek die nooit stopt</b><span class="mut">Log één keer opnieuw in bij Spotify, dan mag de jukebox zijn eigen playlist "Jukebox (auto)" vullen.</span><button class="pri" id="relogB">Opnieuw inloggen</button></div>
     <div class="np" id="np">
       <img id="art" alt="" hidden>
       <div class="npTxt"><small id="npM">Nu speelt</small><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span><span class="row" style="gap:6px;margin-top:8px"><button class="more" id="more" hidden>&#x2665;&#xFE0E; Meer van dit</button><button class="more" id="djOpen" hidden>DJ &#x25B8;&#xFE0E;</button></span></div>
@@ -255,7 +256,7 @@ let cur=load('jb.cur',null),modes=load('jb.modes',{});
 
 /* ================= Spotify ================= */
 const S={
- cid:load('jb.cid',''),token:null,exp:0,refresh:load('jb.rt',null),dev:null,
+ cid:load('jb.cid',''),token:null,scope:load('jb.scope',''),sess:load('jb.sess',null),state:null,filling:false,exp:0,refresh:load('jb.rt',null),dev:null,
  redirect:location.origin+location.pathname.replace(/index\.html$/,''),
  async api(p,o={}){if(Date.now()>this.exp-60000)await this.doRefresh();
   const r=await fetch('https://api.spotify.com/v1'+p,{...o,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'}});
@@ -264,10 +265,10 @@ const S={
  async login(){if(!this.cid){toast('Vul eerst je Client ID in');return}
   const v=b64(crypto.getRandomValues(new Uint8Array(48)));save('jb.v',v);
   const ch=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
-  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:this.cid,scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private',code_challenge_method:'S256',code_challenge:ch,redirect_uri:this.redirect})},
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:this.cid,scope:'playlist-modify-private playlist-modify-public user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private',code_challenge_method:'S256',code_challenge:ch,redirect_uri:this.redirect})},
  async tokenReq(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
   const j=await r.json();if(!r.ok)throw new Error(j.error_description||'Login mislukt');
-  this.token=j.access_token;this.exp=Date.now()+j.expires_in*1000;if(j.refresh_token){this.refresh=j.refresh_token;save('jb.rt',j.refresh_token)}},
+  this.token=j.access_token;this.exp=Date.now()+j.expires_in*1000;if(j.scope){this.scope=j.scope;save('jb.scope',j.scope)}if(j.refresh_token){this.refresh=j.refresh_token;save('jb.rt',j.refresh_token)}},
  async doRefresh(){if(!this.refresh)throw new Error('Niet ingelogd');await this.tokenReq({grant_type:'refresh_token',refresh_token:this.refresh,client_id:this.cid})},
  async init(){const q=new URLSearchParams(location.search);
   if(q.get('code')){try{await this.tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:this.redirect,client_id:this.cid,code_verifier:load('jb.v','')})}catch(e){toast(e.message)}history.replaceState(null,'',this.redirect)}
@@ -277,10 +278,11 @@ const S={
  /* toestel kiezen: het actieve, anders een smartphone, anders het eerste */
  async pickDev(){const j=await this.api('/me/player/devices');const d=j?.devices||[];
   const ok=d.filter(x=>!x.is_restricted);this.dev=ok.find(x=>x.is_active)||ok.find(x=>x.type==='Smartphone')||ok[0]||null;showDev();return this.dev},
- async poll(){try{const st=await this.api('/me/player');
+ async poll(){try{const st=await this.api('/me/player');this.state=st;
   if(st?.device){this.dev=st.device;showDev()}else await this.pickDev();
   const it=st?.item;S.item=it||null;$('more').hidden=!it;$('djOpen').hidden=!it;djTrack(it);setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
   $('npA').textContent=it?(it.artists||[]).map(a=>a.name).join(', '):(this.dev?'Tik op een mood':'Open Spotify op je gsm');
+  this.refill();
   if(st?.context?.uri){const m=Object.keys(pins).find(k=>pins[k]?.uri===st.context.uri);if(m&&m!==cur){cur=m;save('jb.cur',cur);drawTiles()}}
  }catch(e){}},
  /* beste playlist zoeken: grootste lijst van de eerste 10 treffers */
@@ -292,14 +294,45 @@ const S={
   return {uri:f.uri,name:f.name,auto:true,seen:ns}},
  /* songs mixen: losse nummers uit meerdere zoekopdrachten, door elkaar */
  async playTerms(label,tq){try{toast('Mix maken: '+label+'…');const uris=await this.mixTracks({tq});if(uris.length<3){toast('Te weinig nummers gevonden');return}
-  const ok=await this.start({uris});if(!ok){if(this.lastErr&&!/404/.test(this.lastErr)){toast('Spotify-fout: '+this.lastErr);return}this.openApp('spotify:');return}
+  const ok=await this.playList(uris,{kind:'mix',tq,label});if(!ok){if(this.lastErr&&!/404/.test(this.lastErr)){toast('Spotify-fout: '+this.lastErr);return}this.openApp('spotify:');return}
   cur=null;save('jb.cur',cur);drawTiles();$('npA').textContent=label;toast(label+': '+uris.length+' nummers');setTimeout(()=>this.poll(),1200)}catch(e){toast(e.message)}},
  async mixTracks(m){const qs=m.tq||[m.q];const reqs=[];
-  for(const q of qs)for(let k=0;k<3;k++){const off=Math.floor(Math.random()*8)*10;reqs.push(this.api('/search?type=track&limit=10&offset='+off+'&q='+encodeURIComponent(q)).catch(()=>null))}
+  for(const q of qs){const offs=[0,10,20,30,40,50,60,70].sort(()=>Math.random()-.5).slice(0,qs.length>2?3:5);for(const off of offs){reqs.push(this.api('/search?type=track&limit=10&offset='+off+'&q='+encodeURIComponent(q)).catch(()=>null))}}
   const all=(await Promise.all(reqs)).flatMap(j=>j?.tracks?.items||[]).filter(t=>t&&!isJunk(t));
   const seen=new Set(),out=[];for(const t of all){const k=t.name.toLowerCase()+'|'+(t.artists?.[0]?.name||'');if(!seen.has(k)&&!seen.has(t.uri)){seen.add(k);seen.add(t.uri);out.push(t.uri)}}
   for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
-  return out.slice(0,50)},
+  return out.slice(0,80)},
+ /* ---- eigen 'Jukebox (auto)'-playlist: loopt door en vervangt de wachtrij ---- */
+ canPl(){return /playlist-modify-(private|public)/.test(this.scope||'')},
+ async jbId(){let id=load('jb.pl','');if(id&&this.plOk)return id;
+  if(id){try{await this.api('/playlists/'+encodeURIComponent(id)+'?fields=id');this.plOk=true;return id}catch(e){}}
+  const p=await this.api('/me/playlists',{method:'POST',body:JSON.stringify({name:'Jukebox (auto)',public:false,description:'Wordt automatisch gevuld door de Mood-jukebox. Niet zelf aanpassen.'})});
+  save('jb.pl',p.id);this.plOk=true;return p.id},
+ async jbSet(uris){const id=await this.jbId();await this.api('/playlists/'+id+'/items',{method:'PUT',body:JSON.stringify({uris:uris.slice(0,100)})});
+  for(let i=100;i<uris.length;i+=100)await this.api('/playlists/'+id+'/items',{method:'POST',body:JSON.stringify({uris:uris.slice(i,i+100)})});return id},
+ async jbAdd(uris,pos){const id=await this.jbId();await this.api('/playlists/'+id+'/items',{method:'POST',body:JSON.stringify(pos==null?{uris}:{uris,position:pos})})},
+ inJB(){const id=load('jb.pl','');return !!id&&this.state?.context?.uri==='spotify:playlist:'+id},
+ fillTq(){try{const G=GENRES.find(g=>g[0]===djG);if(G&&G[2])return[G[2]]}catch(e){}if(this.sess?.tq?.length)return this.sess.tq;
+  const m=cur&&MOODS.find(x=>x.id===cur);if(m)return m.tq?.length?m.tq:[m.q];const a=this.item?.artists?.[0]?.name;return a?['artist:"'+a+'"']:['top hits']},
+ /* speel een reeks; keep = huidig nummer laten doorspelen en daarna de nieuwe reeks */
+ async playList(uris,sess,keep){
+  if(!this.canPl())return this.start({uris:keep&&this.item?[...uris]:uris});
+  let pos=0;if(keep&&this.item){uris=[this.item.uri,...uris.filter(u=>u!==this.item.uri)];pos=(this.state?.progress_ms||0)+700}
+  const id=await this.jbSet(uris);this.sess={...sess,uris};save('jb.sess',this.sess);
+  const ok=await this.start(Object.assign({context_uri:'spotify:playlist:'+id,offset:{position:0}},pos?{position_ms:pos}:{}));
+  if(ok){const dq=ok.id?'&device_id='+encodeURIComponent(ok.id):'';this.api('/me/player/shuffle?state=false'+dq,{method:'PUT'}).catch(()=>{});this.api('/me/player/repeat?state=off'+dq,{method:'PUT'}).catch(()=>{})}
+  return ok},
+ /* nummer(s) direct na het huidige zetten */
+ async insertNext(uris){
+  if(!this.canPl()){for(const u of uris)await this.api('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});return true}
+  if(this.inJB()&&this.sess?.uris){const i=this.sess.uris.indexOf(this.item?.uri);const pos=i>=0?i+1:0;await this.jbAdd(uris,pos);this.sess.uris.splice(pos,0,...uris);save('jb.sess',this.sess);return true}
+  const tq=this.fillTq();const fill=await this.mixTracks({tq});return this.playList([...uris,...fill],{kind:'dj',tq,label:'DJ'},true)},
+ /* bijvullen zodat de muziek nooit stopt */
+ refill(){const it=this.item;if(!it||this.filling||!this.inJB()||!this.sess?.uris)return;const i=this.sess.uris.indexOf(it.uri);if(i<0||this.sess.uris.length-i>6)return;
+  this.filling=true;const tq=this.sess.tq?.length?this.sess.tq:this.fillTq();
+  this.mixTracks({tq}).then(async more=>{more=more.filter(u=>!this.sess.uris.includes(u));
+   if(more.length<8){const a=it.artists?.[0]?.name;const extra=await this.mixTracks({tq:[...(a?['artist:"'+a+'"']:[]),...this.fillTq()]});more=more.concat(extra.filter(u=>!this.sess.uris.includes(u)&&!more.includes(u)))}
+   more=more.slice(0,40);if(more.length){await this.jbAdd(more);this.sess.uris.push(...more);save('jb.sess',this.sess)}}).catch(()=>{}).finally(()=>{this.filling=false})},
  /* afspelen: eerst op een toestel uit de lijst, dan zonder toestel, anders Spotify-app openen */
  async start(body){
   this.lastErr='';const d=await this.pickDev().catch(()=>null);
@@ -316,7 +349,8 @@ const S={
      p=pins[id]=np;save(PK,pins)}
     body={context_uri:p.uri};label=(opt.other?'Andere playlist: ':m.n+': ')+p.name}
    cur=id;save('jb.cur',cur);logHist(id);drawTiles();
-   const ok=await this.start(body);
+   if(mode!=='mix'){this.sess=null;save('jb.sess',null)}
+   const ok=mode==='mix'?await this.playList(body.uris,{kind:'mix',tq:m.tq?.length?m.tq:[m.q],label:m.n}):await this.start(body);
    if(!ok){if(this.lastErr&&!/404/.test(this.lastErr)){toast('Spotify-fout: '+this.lastErr);return}this.openApp(body.context_uri||'spotify:');return}
    const dq=ok.id?'&device_id='+encodeURIComponent(ok.id):'';
    if(mode!=='mix')this.api('/me/player/shuffle?state=true'+dq,{method:'PUT'}).catch(()=>{});
@@ -330,12 +364,14 @@ const S={
   setTimeout(()=>this.poll(),700)}catch(e){toast(e.message)}}
 };
 function b64(a){return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function showDev(){const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_active));$('devName').textContent=S.token?(d?d.name:'Geen toestel'):'Niet verbonden'}
+function showRelog(){const e=$('relog');if(e)e.hidden=!(S.token&&!S.canPl())}
+$('relogB').onclick=()=>S.login();
+function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_active));$('devName').textContent=S.token?(d?d.name:'Geen toestel'):'Niet verbonden'}
 
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v12, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v13, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -518,7 +554,7 @@ function djGenTxt(g){$('djGen').textContent=djG!=='follow'?'Genre vast: '+GENRES
 function drawDjG(){$('djG').innerHTML=GENRES.map(g=>`<button class="x${g[0]===djG?' sel':''}" data-g="${g[0]}">${esc(g[1])}</button>`).join('');$('djAuto').checked=djAuto;
  $('npM').querySelector('.autoOn')?.remove();if(djAuto)$('npM').insertAdjacentHTML('beforeend','<span class="autoOn">Auto-DJ</span>')}
 async function autoDj(){if(!djAuto||!S.item)return;await djLoad(true);const c=djItems.find(x=>!x.q);if(!c)return;
- try{await S.api('/me/player/queue?uri='+encodeURIComponent(c.t.uri),{method:'POST'});c.q=true;if(!$('dj').hidden)djRender();toast('Auto-DJ: hierna '+c.t.name)}catch(e){}}
+ try{await S.insertNext([c.t.uri]);c.q=true;if(!$('dj').hidden)djRender();toast('Auto-DJ: hierna '+c.t.name)}catch(e){}}
 function djTrack(it){if(!it)return;if(!recent.length||recent[recent.length-1].uri!==it.uri){if(recent.length)setTimeout(autoDj,1500);recent.push({uri:it.uri,name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', ')});if(recent.length>6)recent.shift();
  if(!$('dj').hidden&&$('djFollow').checked&&djFor!==it.uri)djLoad()}}
 async function djLoad(silent){const it=S.item;if(!it||djBusy)return;if(silent&&djFor===it.uri&&djItems.length)return;djBusy=true;djFor=it.uri;
@@ -541,13 +577,14 @@ function djRender(){$('djList').innerHTML=djItems.length?djItems.map((c,i)=>{con
  return `<div class="djC${c.q?' q':''}">${ok?`<img src="${esc(im)}" alt="" loading="lazy">`:''}<b>${esc(c.t.name)}</b><span>${esc((c.t.artists||[]).map(a=>a.name).join(', '))}</span><i>${esc(c.why||'')}</i>
  <div class="row"><button data-q="${i}" ${c.q?'disabled':''}>${c.q?'In wachtrij':'Volgende'}</button><button class="pri" data-n="${i}">Nu</button></div></div>`}).join(''):'<p class="mut">Geen suggesties gevonden. Probeer een andere sfeer.</p>'}
 $('djList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.q){const c=djItems[+b.dataset.q];try{await S.api('/me/player/queue?uri='+encodeURIComponent(c.t.uri),{method:'POST'});c.q=true;djRender();toast(c.t.name+' komt hierna')}catch(er){toast(er.message)}}
+ if(b.dataset.q){const c=djItems[+b.dataset.q];b.disabled=true;try{await S.insertNext([c.t.uri]);c.q=true;djRender();toast(c.t.name+' komt hierna')}catch(er){toast(er.message);b.disabled=false}}
  if(b.dataset.n){const i=+b.dataset.n;const rest=djItems.filter((_,k)=>k!==i).map(c=>c.t.uri);
-  const ok=await S.start({uris:[djItems[i].t.uri,...rest]});if(!ok){toast(S.lastErr||'Afspelen lukt niet');return}toast(djItems[i].t.name+' speelt');setTimeout(()=>S.poll(),1200)}});
+  const tq=S.fillTq();const ok=await S.playList([djItems[i].t.uri,...rest],{kind:'dj',tq,label:'DJ'});if(!ok){toast(S.lastErr||'Afspelen lukt niet');return}toast(djItems[i].t.name+' speelt');setTimeout(()=>S.poll(),1200)}});
 $('djOpen').onclick=()=>{$('dj').hidden=false;document.body.style.overflow='hidden';if(!S.item||djFor!==S.item.uri||!djItems.length)djLoad()};
 $('djClose').onclick=()=>{$('dj').hidden=true;document.body.style.overflow=''};
 $('djRef').onclick=()=>djLoad();
-$('djG').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;djG=b.dataset.g;save('jb.djg',djG);drawDjG();djLoad()});
+$('djG').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;djG=b.dataset.g;save('jb.djg',djG);drawDjG();djLoad();
+ const G=GENRES.find(g=>g[0]===djG);if(G&&G[2]&&S.item){toast('Genre '+G[1]+': mix maken…');S.mixTracks({tq:[G[2]]}).then(u=>u.length?S.playList(u,{kind:'genre',tq:[G[2]],label:G[1]},true).then(ok=>toast(ok?'Na dit nummer: '+G[1]:(S.lastErr||'Wisselen lukt niet'))):toast('Niets gevonden in '+G[1]))}});
 $('djAuto').onchange=()=>{djAuto=$('djAuto').checked;save('jb.djauto',djAuto);drawDjG();toast(djAuto?'Auto-DJ aan':'Auto-DJ uit');if(djAuto)autoDj()};
 drawDjG();
 $('djE').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;djE=b.dataset.e;for(const x of $('djE').children)x.classList.toggle('sel',x===b);djLoad()});
@@ -567,8 +604,8 @@ $('more').onclick=async()=>{const it=S.item;if(!it){toast('Er speelt niets');ret
    const isSame=t.artists?.[0]?.name===art[0];if(isSame&&same>=4)continue;if(isSame)same++;seen.add(t.uri);names.add(t.name.toLowerCase());out.push(t.uri)}
   for(let i=out.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[out[i],out[k]]=[out[k],out[i]]}
   const pick=out.slice(0,15);if(!pick.length){toast('Niets gevonden');return}
-  let n=0;for(const u of pick){try{await S.api('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});n++}catch(e){if(!n)throw e;break}}
-  toast(n+' nummers zoals dit staan in de wachtrij'+(AK?'':' (met Claude worden ze gevarieerder)'))
+  const ok=await S.playList(pick,{kind:'more',tq:qs.slice(0,6),label:'Meer zoals '+it.name},true);if(!ok){toast(S.lastErr||'Lukt niet');return}
+  toast('Na dit nummer: '+pick.length+' nummers zoals dit, en het blijft doorgaan'+(AK?'':' (met Claude gevarieerder)'))
  }catch(e){toast(e.message)}finally{b.disabled=false}};$('mGen').onclick=async()=>{const d=$('mDesc').value.trim();if(!d){toast('Schrijf eerst een korte omschrijving');return}
  $('mGen').disabled=true;try{const r=await descToTerms(d);
   if(!r.terms.length){toast('Geen bekende woorden gevonden, vul zelf een zoekterm in');return}
