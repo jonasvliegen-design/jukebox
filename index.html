@@ -127,13 +127,18 @@ body{background:#08090c}
 .auto{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);margin-bottom:12px;cursor:pointer}
 .auto input{width:24px;min-height:24px;margin-top:2px;accent-color:var(--glow)}.auto span{display:flex;flex-direction:column}.auto small{color:var(--mut);font-size:13px}
 .autoOn{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--glow);font-size:11px;font-weight:700}
+.allm{margin-top:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:0 12px}.allm[open]{padding-bottom:12px}
+.allm summary{font-size:16px;color:var(--mut)}
+.tiles.small .tile{min-height:76px}.tiles.small .tile::after{font-size:64px;bottom:-16px}
+.thumb{padding:0 12px;font-size:17px}.thumb.on{background:var(--glow)}
+#relog{border:1px solid rgba(255,255,255,.15)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v13</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v14</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -142,10 +147,10 @@ body{background:#08090c}
   </section>
 
   <section id="car" hidden>
-    <div class="np" id="relog" hidden style="flex-direction:column;align-items:flex-start;gap:8px"><b style="font-size:16px">Nieuw: muziek die nooit stopt</b><span class="mut">Log één keer opnieuw in bij Spotify, dan mag de jukebox zijn eigen playlist "Jukebox (auto)" vullen.</span><button class="pri" id="relogB">Opnieuw inloggen</button></div>
+    <div class="np" id="relog" hidden style="flex-direction:column;align-items:flex-start;gap:8px"><b style="font-size:16px" id="relogT">Nieuw</b><span class="mut" id="relogS"></span><button class="pri" id="relogB">Opnieuw inloggen</button></div>
     <div class="np" id="np">
       <img id="art" alt="" hidden>
-      <div class="npTxt"><small id="npM">Nu speelt</small><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span><span class="row" style="gap:6px;margin-top:8px"><button class="more" id="more" hidden>&#x2665;&#xFE0E; Meer van dit</button><button class="more" id="djOpen" hidden>DJ &#x25B8;&#xFE0E;</button></span></div>
+      <div class="npTxt"><small id="npM">Nu speelt</small><b id="npT">Kies een mood</b><span id="npA">Open Spotify op je gsm, dan speelt het daar</span><span class="row" style="gap:6px;margin-top:8px"><button class="more" id="more" hidden>&#x2665;&#xFE0E; Meer van dit</button><button class="more" id="djOpen" hidden>DJ &#x25B8;&#xFE0E;</button><button class="more thumb" id="likeB" hidden aria-label="Goed nummer">👍</button><button class="more thumb" id="banB" hidden aria-label="Niet mijn smaak, volgende">👎</button></span></div>
     </div>
     <div class="ctl">
       <button id="prev" aria-label="Vorige">&#x23EE;&#xFE0E;</button>
@@ -155,10 +160,13 @@ body{background:#08090c}
     <div class="sec"><h2>Mijn gok voor nu</h2><button class="x ghost" id="gMore" aria-label="Andere voorstellen">Andere &#x21BB;&#xFE0E;</button></div>
     <div class="gs" id="gs"></div>
     <form id="askF" class="row ask" hidden><input id="askQ" placeholder="Waar heb je zin in? bv. moe van de werf, iets rustigs" style="flex:1 1 200px"><button class="pri" type="submit" id="askB">Speel</button></form>
-    <div class="sec"><h2>Alle moods</h2></div>
+    <div class="sec"><h2>Favorieten</h2><button class="x ghost" id="syncB" title="Zet je favorieten als JB-playlists in Spotify">Naar Spotify &#x21BB;&#xFE0E;</button></div>
     <div class="tiles" id="tiles"></div>
-    <div class="row" style="margin-top:10px"><button id="diag" class="x">Test verbinding</button><button id="diagCp" class="x" hidden>Kopieer resultaat</button></div>
-    <pre id="diagOut" hidden style="white-space:pre-wrap;background:#000;border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"></pre>
+    <p class="mut" style="margin:8px 2px 0">Lang indrukken op een mood: favoriet maken, nieuwe mix en meer. In de auto: kies "JB …" op het CarPlay-scherm of zeg "Hé Siri, speel JB Chill op Spotify".</p>
+    <details class="allm"><summary>Alle moods</summary><div class="tiles small" id="tilesAll"></div></details>
+    <details class="allm"><summary>Problemen oplossen</summary>
+      <div class="row" style="margin-top:6px"><button id="diag" class="x">Test verbinding</button><button id="diagCp" class="x" hidden>Kopieer resultaat</button></div>
+      <pre id="diagOut" hidden style="white-space:pre-wrap;background:#000;border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"></pre></details>
   </section>
 
   <details class="card" id="setup">
@@ -203,9 +211,11 @@ body{background:#08090c}
 </div></div>
 <div class="menu" id="menu" hidden><div class="sheet" role="dialog" aria-labelledby="menuT">
   <h2 id="menuT"></h2>
-  <button data-mode="mix"><b>Songs mixen</b><small>Losse nummers van verschillende artiesten door elkaar</small></button>
-  <button data-mode="list"><b>Playlist afspelen</b><small>De gekozen playlist, geshuffeld</small></button>
-  <button data-act="other"><b>Andere playlist</b><small>Zoek een andere playlist voor deze mood</small></button>
+  <button data-act="fav"><b id="favT">Favoriet</b><small>Favorieten staan bovenaan en gaan als JB-playlist naar Spotify</small></button>
+  <button data-mode="jb"><b>Jukebox-mix</b><small>Je eigen playlist "JB …" met nummers op jouw smaak, ook op CarPlay</small></button>
+  <button data-act="fresh"><b>Nieuwe mix maken</b><small>Ververs de JB-playlist van deze mood nu</small></button>
+  <button data-mode="list"><b>Playlist van iemand anders</b><small>Een bestaande Spotify-playlist voor deze mood, geshuffeld</small></button>
+  <button data-act="other"><b>Andere playlist</b><small>Zoek een andere bestaande playlist</small></button>
   <button data-act="pick"><b>Zelf playlist kiezen</b><small>Uit zoekresultaten of je eigen playlists</small></button>
   <button data-act="close" class="x" style="margin-top:4px">Sluiten</button>
 </div></div>
@@ -260,16 +270,18 @@ const S={
  redirect:location.origin+location.pathname.replace(/index\.html$/,''),
  async api(p,o={}){if(Date.now()>this.exp-60000)await this.doRefresh();
   const r=await fetch('https://api.spotify.com/v1'+p,{...o,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'}});
+  if(r.status===401){this.expired=true;showRelog()}
   if(r.status===204||r.status===202)return null;const j=await r.json().catch(()=>null);
   if(!r.ok){const m=j?.error?.message||('Spotify '+r.status);this.lastErr=(o.method||'GET')+' '+p.split('?')[0]+' → '+r.status+' '+(j?.error?.reason||'')+' '+m;logLine(this.lastErr);throw new Error(r.status===404?'Geen actief toestel: open Spotify op je gsm':r.status===403?'Spotify weigert dit (Premium nodig?)':m)}return j},
  async login(){if(!this.cid){toast('Vul eerst je Client ID in');return}
   const v=b64(crypto.getRandomValues(new Uint8Array(48)));save('jb.v',v);
   const ch=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
-  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:this.cid,scope:'playlist-modify-private playlist-modify-public user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private',code_challenge_method:'S256',code_challenge:ch,redirect_uri:this.redirect})},
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:this.cid,scope:'user-top-read playlist-modify-private playlist-modify-public user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private',code_challenge_method:'S256',code_challenge:ch,redirect_uri:this.redirect})},
  async tokenReq(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
   const j=await r.json();if(!r.ok)throw new Error(j.error_description||'Login mislukt');
   this.token=j.access_token;this.exp=Date.now()+j.expires_in*1000;if(j.scope){this.scope=j.scope;save('jb.scope',j.scope)}if(j.refresh_token){this.refresh=j.refresh_token;save('jb.rt',j.refresh_token)}},
- async doRefresh(){if(!this.refresh)throw new Error('Niet ingelogd');await this.tokenReq({grant_type:'refresh_token',refresh_token:this.refresh,client_id:this.cid})},
+ async doRefresh(){if(!this.refresh){this.expired=true;showRelog();throw new Error('Spotify-login verlopen: tik bovenaan op Opnieuw inloggen')}
+  try{await this.tokenReq({grant_type:'refresh_token',refresh_token:this.refresh,client_id:this.cid});this.expired=false}catch(e){this.expired=true;showRelog();throw new Error('Spotify-login verlopen: tik bovenaan op Opnieuw inloggen')}},
  async init(){const q=new URLSearchParams(location.search);
   if(q.get('code')){try{await this.tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:this.redirect,client_id:this.cid,code_verifier:load('jb.v','')})}catch(e){toast(e.message)}history.replaceState(null,'',this.redirect)}
   else if(q.get('error')){toast('Spotify-login geannuleerd');history.replaceState(null,'',this.redirect)}
@@ -280,7 +292,7 @@ const S={
   const ok=d.filter(x=>!x.is_restricted);this.dev=ok.find(x=>x.is_active)||ok.find(x=>x.type==='Smartphone')||ok[0]||null;showDev();return this.dev},
  async poll(){try{const st=await this.api('/me/player');this.state=st;
   if(st?.device){this.dev=st.device;showDev()}else await this.pickDev();
-  const it=st?.item;S.item=it||null;$('more').hidden=!it;$('djOpen').hidden=!it;djTrack(it);setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
+  const it=st?.item;S.item=it||null;$('more').hidden=!it;$('djOpen').hidden=!it;$('likeB').hidden=!it;$('banB').hidden=!it;$('likeB').classList.toggle('on',!!it&&likes.some(l=>l.u===it.uri));djTrack(it);setArt(it?.album?.images?.[0]?.url);$('npT').textContent=it?it.name:'Niets aan het spelen';
   $('npA').textContent=it?(it.artists||[]).map(a=>a.name).join(', '):(this.dev?'Tik op een mood':'Open Spotify op je gsm');
   this.refill();
   if(st?.context?.uri){const m=Object.keys(pins).find(k=>pins[k]?.uri===st.context.uri);if(m&&m!==cur){cur=m;save('jb.cur',cur);drawTiles()}}
@@ -296,22 +308,28 @@ const S={
  async playTerms(label,tq){try{toast('Mix maken: '+label+'…');const uris=await this.mixTracks({tq});if(uris.length<3){toast('Te weinig nummers gevonden');return}
   const ok=await this.playList(uris,{kind:'mix',tq,label});if(!ok){if(this.lastErr&&!/404/.test(this.lastErr)){toast('Spotify-fout: '+this.lastErr);return}this.openApp('spotify:');return}
   cur=null;save('jb.cur',cur);drawTiles();$('npA').textContent=label;toast(label+': '+uris.length+' nummers');setTimeout(()=>this.poll(),1200)}catch(e){toast(e.message)}},
- async mixTracks(m){const qs=m.tq||[m.q];const reqs=[];
+ async mixTracks(m){const qs=[...(m.tq||[m.q]),...tasteQ(m.id)];const reqs=[];
   for(const q of qs){const offs=[0,10,20,30,40,50,60,70].sort(()=>Math.random()-.5).slice(0,qs.length>2?3:5);for(const off of offs){reqs.push(this.api('/search?type=track&limit=10&offset='+off+'&q='+encodeURIComponent(q)).catch(()=>null))}}
-  const all=(await Promise.all(reqs)).flatMap(j=>j?.tracks?.items||[]).filter(t=>t&&!isJunk(t));
+  const all=(await Promise.all(reqs)).flatMap(j=>j?.tracks?.items||[]).filter(t=>t&&!isJunk(t)&&!isBanned(t));
   const seen=new Set(),out=[];for(const t of all){const k=t.name.toLowerCase()+'|'+(t.artists?.[0]?.name||'');if(!seen.has(k)&&!seen.has(t.uri)){seen.add(k);seen.add(t.uri);out.push(t.uri)}}
   for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
   return out.slice(0,80)},
  /* ---- eigen 'Jukebox (auto)'-playlist: loopt door en vervangt de wachtrij ---- */
  canPl(){return /playlist-modify-(private|public)/.test(this.scope||'')},
+ hasTop(){return /user-top-read/.test(this.scope||'')},
  async jbId(){let id=load('jb.pl','');if(id&&this.plOk)return id;
   if(id){try{await this.api('/playlists/'+encodeURIComponent(id)+'?fields=id');this.plOk=true;return id}catch(e){}}
   const p=await this.api('/me/playlists',{method:'POST',body:JSON.stringify({name:'Jukebox (auto)',public:false,description:'Wordt automatisch gevuld door de Mood-jukebox. Niet zelf aanpassen.'})});
   save('jb.pl',p.id);this.plOk=true;return p.id},
+ async plSet(id,uris){await this.api('/playlists/'+id+'/items',{method:'PUT',body:JSON.stringify({uris:uris.slice(0,100)})});
+  for(let i=100;i<uris.length;i+=100)await this.api('/playlists/'+id+'/items',{method:'POST',body:JSON.stringify({uris:uris.slice(i,i+100)})});return id},
+ plAdd(id,uris,pos){return this.api('/playlists/'+id+'/items',{method:'POST',body:JSON.stringify(pos==null?{uris}:{uris,position:pos})})},
+ async curPl(){return this.sess?.pl||await this.jbId()},
  async jbSet(uris){const id=await this.jbId();await this.api('/playlists/'+id+'/items',{method:'PUT',body:JSON.stringify({uris:uris.slice(0,100)})});
   for(let i=100;i<uris.length;i+=100)await this.api('/playlists/'+id+'/items',{method:'POST',body:JSON.stringify({uris:uris.slice(i,i+100)})});return id},
  async jbAdd(uris,pos){const id=await this.jbId();await this.api('/playlists/'+id+'/items',{method:'POST',body:JSON.stringify(pos==null?{uris}:{uris,position:pos})})},
- inJB(){const id=load('jb.pl','');return !!id&&this.state?.context?.uri==='spotify:playlist:'+id},
+ inJB(){const c=this.state?.context?.uri;if(!c)return false;const id=load('jb.pl','');return (!!id&&c==='spotify:playlist:'+id)||(!!this.sess?.pl&&c==='spotify:playlist:'+this.sess.pl)},
+ syncMood(){const sm=this.sess;if(sm?.kind==='mood'&&mpl[sm.mood]){mpl[sm.mood].uris=sm.uris.slice(-250);save('jb.mpl',mpl)}},
  fillTq(){try{const G=GENRES.find(g=>g[0]===djG);if(G&&G[2])return[G[2]]}catch(e){}if(this.sess?.tq?.length)return this.sess.tq;
   const m=cur&&MOODS.find(x=>x.id===cur);if(m)return m.tq?.length?m.tq:[m.q];const a=this.item?.artists?.[0]?.name;return a?['artist:"'+a+'"']:['top hits']},
  /* speel een reeks; keep = huidig nummer laten doorspelen en daarna de nieuwe reeks */
@@ -325,14 +343,14 @@ const S={
  /* nummer(s) direct na het huidige zetten */
  async insertNext(uris){
   if(!this.canPl()){for(const u of uris)await this.api('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});return true}
-  if(this.inJB()&&this.sess?.uris){const i=this.sess.uris.indexOf(this.item?.uri);const pos=i>=0?i+1:0;await this.jbAdd(uris,pos);this.sess.uris.splice(pos,0,...uris);save('jb.sess',this.sess);return true}
+  if(this.inJB()&&this.sess?.uris){const i=this.sess.uris.indexOf(this.item?.uri);const pos=i>=0?i+1:0;await this.plAdd(await this.curPl(),uris,pos);this.sess.uris.splice(pos,0,...uris);save('jb.sess',this.sess);this.syncMood();return true}
   const tq=this.fillTq();const fill=await this.mixTracks({tq});return this.playList([...uris,...fill],{kind:'dj',tq,label:'DJ'},true)},
  /* bijvullen zodat de muziek nooit stopt */
- refill(){const it=this.item;if(!it||this.filling||!this.inJB()||!this.sess?.uris)return;const i=this.sess.uris.indexOf(it.uri);if(i<0||this.sess.uris.length-i>6)return;
+ refill(){const it=this.item;if(!it||this.filling||!this.inJB()||!this.sess?.uris||this.sess.uris.length>300)return;const i=this.sess.uris.indexOf(it.uri);if(i<0||this.sess.uris.length-i>6)return;
   this.filling=true;const tq=this.sess.tq?.length?this.sess.tq:this.fillTq();
-  this.mixTracks({tq}).then(async more=>{more=more.filter(u=>!this.sess.uris.includes(u));
+  this.mixTracks({tq,id:this.sess.mood}).then(async more=>{more=more.filter(u=>!this.sess.uris.includes(u));
    if(more.length<8){const a=it.artists?.[0]?.name;const extra=await this.mixTracks({tq:[...(a?['artist:"'+a+'"']:[]),...this.fillTq()]});more=more.concat(extra.filter(u=>!this.sess.uris.includes(u)&&!more.includes(u)))}
-   more=more.slice(0,40);if(more.length){await this.jbAdd(more);this.sess.uris.push(...more);save('jb.sess',this.sess)}}).catch(()=>{}).finally(()=>{this.filling=false})},
+   more=more.slice(0,40);if(more.length){await this.plAdd(await this.curPl(),more);this.sess.uris.push(...more);save('jb.sess',this.sess);this.syncMood()}}).catch(()=>{}).finally(()=>{this.filling=false})},
  /* afspelen: eerst op een toestel uit de lijst, dan zonder toestel, anders Spotify-app openen */
  async start(body){
   this.lastErr='';const d=await this.pickDev().catch(()=>null);
@@ -340,8 +358,27 @@ const S={
   try{await this.api('/me/player/play',{method:'PUT',body:body&&JSON.stringify(body)});return true}catch(e){return null}},
  openApp(uri){toast('Spotify gaat open: druk daar op afspelen. Daarna werken de tegels rechtstreeks.');
   setTimeout(()=>{location.href=uri||'spotify:'},900)},
+ /* ---- JB-playlist per mood (zichtbaar in Spotify, CarPlay en Siri) ---- */
+ async moodPl(m,fresh){if(!this.canPl())return null;let e=mpl[m.id];const stale=!e||!e.uris?.length||Date.now()-(e.t||0)>3*864e5;
+  if(e&&!fresh&&!stale)return e.pl;
+  const uris=await this.mixTracks({tq:m.tq?.length?m.tq:[m.q],id:m.id});if(uris.length<3)throw new Error('Te weinig nummers gevonden voor '+m.n);
+  const desc='Mood-jukebox · '+m.n+' · wordt automatisch ververst';
+  if(e?.pl){try{await this.plSet(e.pl,uris);if(e.n!==m.n)await this.api('/playlists/'+e.pl,{method:'PUT',body:JSON.stringify({name:'JB '+m.n})}).catch(()=>{})}catch(er){e=null}}
+  if(!e?.pl){const p=await this.api('/me/playlists',{method:'POST',body:JSON.stringify({name:'JB '+m.n,public:false,description:desc})});e={pl:p.id};await this.plSet(p.id,uris)}
+  mpl[m.id]={pl:e.pl,t:Date.now(),n:m.n,uris};save('jb.mpl',mpl);return e.pl},
  async playMood(id,opt={}){const m=MD(id);
-  try{const mode=opt.mode||modes[id]||'list';if(opt.mode){modes[id]=opt.mode;save('jb.modes',modes)}
+  try{let mode=opt.mode||modes[id]||(this.canPl()?'jb':'list');if(mode==='mix'&&this.canPl())mode='jb';if(mode==='jb'&&!this.canPl())mode='mix';
+   if(mode==='jb'){if(opt.mode){modes[id]='jb';save('jb.modes',modes)}
+    const fresh=opt.fresh||!mpl[id]||Date.now()-(mpl[id].t||0)>3*864e5;if(fresh)toast('Mix maken voor '+m.n+'…');
+    const pl=await this.moodPl(m,opt.fresh);const e=mpl[id];
+    cur=id;save('jb.cur',cur);logHist(id);drawTiles();
+    const off=fresh?0:Math.floor(Math.random()*Math.min(30,e.uris.length));
+    this.sess={kind:'mood',mood:id,pl,tq:m.tq?.length?m.tq:[m.q],label:m.n,uris:e.uris.slice()};save('jb.sess',this.sess);
+    const ok=await this.start({context_uri:'spotify:playlist:'+pl,offset:{position:off}});
+    if(!ok){if(this.lastErr&&!/404/.test(this.lastErr)){toast('Spotify-fout: '+this.lastErr);return}this.openApp('spotify:playlist:'+pl);return}
+    const dq=ok.id?'&device_id='+encodeURIComponent(ok.id):'';this.api('/me/player/shuffle?state=false'+dq,{method:'PUT'}).catch(()=>{});
+    toast(m.n+(fresh?': nieuwe mix':'')+' · ook in Spotify als "JB '+m.n+'"');setTimeout(()=>this.poll(),1200);return}
+   if(opt.mode){modes[id]=opt.mode;save('jb.modes',modes)}
    let body,label;
    if(mode==='mix'){toast('Mix maken voor '+m.n+'…');const uris=await this.mixTracks(m);if(uris.length<3){toast('Te weinig nummers gevonden voor '+m.n);return}body={uris};label=m.n+': mix van '+uris.length+' nummers'}
    else{let p=pins[id];
@@ -364,14 +401,16 @@ const S={
   setTimeout(()=>this.poll(),700)}catch(e){toast(e.message)}}
 };
 function b64(a){return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function showRelog(){const e=$('relog');if(e)e.hidden=!(S.token&&!S.canPl())}
+function showRelog(){const e=$('relog');if(!e)return;const need=S.expired||(S.token&&(!S.canPl()||!S.hasTop()));e.hidden=!need;if(!need)return;
+ if(S.expired){$('relogT').textContent='Spotify-login verlopen';$('relogS').textContent='Daarom speelt er niets. Tik hieronder en log opnieuw in, dan werkt alles weer.';e.style.borderColor='#e03131'}
+ else{$('relogT').textContent='Nog één keer opnieuw inloggen';$('relogS').textContent='Dan mag de jukebox je eigen JB-playlists maken (voor CarPlay en Siri) en leren van wat je het meest beluistert.';e.style.borderColor=''}}
 $('relogB').onclick=()=>S.login();
 function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d&&d.is_active));$('devName').textContent=S.token?(d?d.name:'Geen toestel'):'Niet verbonden'}
 
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v13, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v14, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -384,11 +423,12 @@ $('diagCp').onclick=()=>{try{navigator.clipboard.writeText($('diagOut').textCont
 function drawTiles(){
  document.documentElement.style.setProperty('--glow',cur&&MOODS.find(m=>m.id===cur)?MD(cur).c:'#2f6df6');
  const mm=cur&&MOODS.find(m=>m.id===cur);$('npM').textContent=mm?'Nu speelt · '+mm.n:'Nu speelt';try{if(djAuto)$('npM').insertAdjacentHTML('beforeend','<span class="autoOn">Auto-DJ</span>')}catch(e){}
- $('tiles').innerHTML=MOODS.map(m=>`<button class="tile${m.id===cur?' on':''}" style="--c:${m.c};${(L=>L>10?'--fs:clamp(12px,3.3vw,17px)':L>7?'--fs:clamp(13.5px,3.7vw,19px)':'')(Math.max(...m.n.split(/\s+/).map(w=>w.length)))}" data-m="${m.id}" data-i="${esc((m.n.match(/[A-Za-zÀ-ÿ0-9]/)||['♪'])[0].toUpperCase())}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(m.n)}</span><small>${esc(modes[m.id]==='mix'?'Songs mixen':pins[m.id]?(pins[m.id].name+(pins[m.id].auto?' (auto)':'')):'Kiest automatisch')}</small></button>`).join('');
+ const tileH=m=>`<button class="tile${m.id===cur?' on':''}" style="--c:${m.c};${(L=>L>10?'--fs:clamp(12px,3.3vw,17px)':L>7?'--fs:clamp(13.5px,3.7vw,19px)':'')(Math.max(...m.n.split(/\s+/).map(w=>w.length)))}" data-m="${m.id}" data-i="${esc((m.n.match(/[A-Za-zÀ-ÿ0-9]/)||['♪'])[0].toUpperCase())}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(m.n)}</span><small>${esc((modes[m.id]||(S.canPl()?'jb':'list'))!=='list'&&S.canPl()?(mpl[m.id]?'JB '+m.n+' · '+agoTxt(mpl[m.id].t):'JB-mix · nog niet gemaakt'):modes[m.id]==='mix'?'Songs mixen':pins[m.id]?(pins[m.id].name+(pins[m.id].auto?' (auto)':'')):'Kiest automatisch')}</small></button>`;
+ const fv=getFavs();$('tiles').innerHTML=fv.map(id=>MD(id)).map(tileH).join('');$('tilesAll').innerHTML=MOODS.filter(m=>!fv.includes(m.id)).map(tileH).join('');
 }
 /* tik = afspelen, dubbeltik = andere playlist/nieuwe mix, lang indrukken = keuzemenu */
 {let lpT=null,lpFired=false,sx=0,sy=0,tapT=null,tapId=null;
- const T=$('tiles');
+ for(const T of [$('tiles'),$('tilesAll')]){
  T.addEventListener('contextmenu',e=>e.preventDefault());
  T.addEventListener('pointerdown',e=>{const b=e.target.closest('.tile');if(!b)return;lpFired=false;sx=e.clientX;sy=e.clientY;
   clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;clearTimeout(tapT);tapId=null;try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}openMenu(b.dataset.m)},550)});
@@ -397,11 +437,12 @@ function drawTiles(){
  T.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;e.preventDefault();
   if(lpFired){lpFired=false;return}const id=b.dataset.m;
   S.playMood(id)});
-}
-function openMenu(id){const m=MD(id),md=modes[id]||'list';$('menuT').textContent=m.n;$('menu').style.setProperty('--c',m.c);
+}}
+function openMenu(id){const m=MD(id),md=(m=>m==='mix'?'jb':m)(modes[id]||(S.canPl()?'jb':'list'));$('favT').textContent=getFavs().includes(id)?'★ Favoriet (tik om weg te halen)':'☆ Maak favoriet';$('menuT').textContent=m.n;$('menu').style.setProperty('--c',m.c);
  $('menu').dataset.m=id;for(const b of $('menu').querySelectorAll('[data-mode]'))b.classList.toggle('sel',b.dataset.mode===md);$('menu').hidden=false}
 $('menu').addEventListener('click',e=>{const b=e.target.closest('button');const id=$('menu').dataset.m;
  if(e.target===$('menu')||b?.dataset.act==='close'){$('menu').hidden=true;return}if(!b)return;$('menu').hidden=true;
+ if(b.dataset.act==='fav'){toggleFav(id);return}if(b.dataset.act==='fresh'){S.playMood(id,{mode:'jb',fresh:true});return}
  if(b.dataset.mode)S.playMood(id,{mode:b.dataset.mode});else if(b.dataset.act==='other')S.playMood(id,{mode:'list',other:true});
  else if(b.dataset.act==='pick'){$('setup').open=true;const x=document.querySelector('[data-e="'+id+'"]');if(x){x.click()}else $('setup').scrollIntoView({behavior:'smooth'})}});
 $('prev').onclick=()=>S.cmd('previous');$('next').onclick=()=>S.cmd('next');$('pp').onclick=()=>S.cmd('pp');
@@ -537,6 +578,27 @@ $('askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('askQ
 showAk();
 
 
+/* ================= favorieten, JB-playlists, smaak ================= */
+let mpl=load('jb.mpl',{})||{};
+let favs=load('jb.favs',null);
+function defFavs(){const c={};for(const x of hist)c[x.m]=(c[x.m]||0)+1;const used=Object.keys(c).sort((a,b)=>c[b]-c[a]);
+ return [...used,...MOODS.map(m=>m.id)].filter((id,i,a)=>a.indexOf(id)===i&&MOODS.find(m=>m.id===id)).slice(0,6)}
+function getFavs(){if(!Array.isArray(favs))favs=defFavs();favs=favs.filter(id=>MOODS.find(m=>m.id===id));return favs}
+function toggleFav(id){getFavs();const i=favs.indexOf(id);if(i>=0)favs.splice(i,1);else{if(favs.length>=8){toast('Maximaal 8 favorieten');return}favs.push(id)}save('jb.favs',favs);drawTiles();toast(i>=0?MD(id).n+' uit favorieten':MD(id).n+' bij favorieten')}
+let likes=load('jb.likes',[]),bans=load('jb.bans',[]);if(!Array.isArray(likes))likes=[];if(!Array.isArray(bans))bans=[];
+let topArt=load('jb.top',null),topMap=load('jb.topmap',{})||{};
+function isBanned(t){if(bans.some(b=>b.u===t.uri))return true;const a=t.artists?.[0]?.name;return !!a&&bans.filter(b=>b.a===a).length>=2&&!likes.some(l=>l.a===a)}
+function tasteQ(id){const la=[...new Set(likes.filter(l=>!id||l.m===id).slice(-20).map(l=>l.a))].sort(()=>Math.random()-.5).slice(0,2);
+ const ta=(id&&topMap[id]||[]).slice().sort(()=>Math.random()-.5).slice(0,2);return [...new Set([...la,...ta])].map(a=>'artist:"'+a+'"')}
+function tasteTxt(){const la=[...new Set(likes.slice(-30).map(l=>l.a))].slice(-10),ba=[...new Set(bans.slice(-30).map(b=>b.a))].slice(-8),ta=(topArt?.names||[]).slice(0,12);
+ return (ta.length?'\nJonas luistert veel naar: '+ta.join(', ')+'.':'')+(la.length?'\nHij gaf een duim omhoog aan: '+la.join(', ')+'.':'')+(ba.length?'\nNiet zijn smaak: '+ba.join(', ')+'.':'')}
+async function loadTop(){if(!S.hasTop()||topArt&&Date.now()-topArt.t<7*864e5)return;try{const j=await S.api('/me/top/artists?limit=30&time_range=medium_term');topArt={t:Date.now(),names:(j?.items||[]).map(a=>a.name)};save('jb.top',topArt);topMap={};save('jb.topmap',topMap)}catch(e){}}
+/* met Claude: welke van je topartiesten passen bij elke mood */
+async function mapTop(){if(!AK||!topArt?.names?.length||Object.keys(topMap).length)return;
+ try{const r=await claude('Topartiesten van Jonas: '+topArt.names.join(', ')+'\nMoods:\n'+MOODS.map(m=>m.id+': '+m.n+' ('+m.q+')').join('\n')+'\nGeef per mood-id de artiesten uit zijn lijst die echt bij die mood passen (0 tot 4 per mood). Gebruik enkel namen uit de lijst.',
+  {type:'object',additionalProperties:false,required:['map'],properties:{map:{type:'array',items:{type:'object',additionalProperties:false,required:['mood_id','artists'],properties:{mood_id:{type:'string'},artists:{type:'array',items:{type:'string'}}}}}}});
+  topMap={};for(const x of r.map||[])if(MOODS.find(m=>m.id===x.mood_id))topMap[x.mood_id]=(x.artists||[]).filter(a=>topArt.names.includes(a)).slice(0,4);save('jb.topmap',topMap)}catch(e){}}
+
 /* ================= kwaliteitsfilter ================= */
 const JUNK=/karaoke|tribute|made famous|in the style of|originally performed|cover version|as made|8[- ]bit|lullaby|ringtone|instrumental version|backing track|workout remix|piano version|sped up|slowed/i;
 function isJunk(t){return JUNK.test(t.name||'')||JUNK.test(t.album?.name||'')||(t.artists||[]).some(a=>JUNK.test(a.name||''))}
@@ -561,7 +623,7 @@ async function djLoad(silent){const it=S.item;if(!it||djBusy)return;if(silent&&d
  $('djNow').textContent='Na: '+it.name+' · '+(it.artists||[]).map(a=>a.name).join(', ');$('djList').innerHTML='<p class="mut">Suggesties zoeken…</p>';
  try{const art=(it.artists||[]).map(a=>a.name);const yr=parseInt(it.album?.release_date)||0;let cand=[];const gens=await curGenres(it);djGenTxt(gens);
   if(AK){try{const mm=cur&&MOODS.find(m=>m.id===cur);
-    const r=await claude('Jij bent de DJ. Net gespeeld (oud naar nieuw):\n'+recent.map(x=>'- '+x.name+' – '+x.artist).join('\n')+'\nNu speelt: "'+it.name+'" van '+art.join(', ')+(yr?' ('+yr+')':'')+'.'+(mm?' Gekozen mood: '+mm.n+'.':'')+(djG!=='follow'?'\nGenre: blijf strikt binnen '+GENRES.find(g=>g[0]===djG)[1]+'.':(gens.length?'\nGenre van dit nummer volgens Spotify: '+gens.join(', ')+'. Blijf in dat genre of een heel nauw verwant genre.':'\nBlijf in hetzelfde genre als het huidige nummer.'))+'\nStel 8 nummers voor die goed volgen, met '+E_TXT[djE]+'. Vermijd nummers die al gespeeld zijn, wissel artiesten af, en kies nummers die zeker op Spotify staan.',SCH_DJ);
+    const r=await claude('Jij bent de DJ. Net gespeeld (oud naar nieuw):\n'+recent.map(x=>'- '+x.name+' – '+x.artist).join('\n')+'\nNu speelt: "'+it.name+'" van '+art.join(', ')+(yr?' ('+yr+')':'')+'.'+(mm?' Gekozen mood: '+mm.n+'.':'')+(djG!=='follow'?'\nGenre: blijf strikt binnen '+GENRES.find(g=>g[0]===djG)[1]+'.':(gens.length?'\nGenre van dit nummer volgens Spotify: '+gens.join(', ')+'. Blijf in dat genre of een heel nauw verwant genre.':'\nBlijf in hetzelfde genre als het huidige nummer.'))+tasteTxt()+'\nStel 8 nummers voor die goed volgen, met '+E_TXT[djE]+'. Vermijd nummers die al gespeeld zijn, wissel artiesten af, en kies nummers die zeker op Spotify staan.',SCH_DJ);
     const res=await Promise.all((r.suggestions||[]).slice(0,10).map(x=>S.api('/search?type=track&limit=1&q='+encodeURIComponent('track:"'+x.title+'" artist:"'+x.artist+'"')).then(j=>j?.tracks?.items?.[0]?{t:j.tracks.items[0],why:x.why}:S.api('/search?type=track&limit=1&q='+encodeURIComponent(x.title+' '+x.artist)).then(j2=>j2?.tracks?.items?.[0]?{t:j2.tracks.items[0],why:x.why}:null)).catch(()=>null)));
     cand=res.filter(Boolean)}catch(e){toast(e.message)}}
   if(cand.length<4){const qs=[];const G=GENRES.find(g=>g[0]===djG);
@@ -589,12 +651,31 @@ $('djAuto').onchange=()=>{djAuto=$('djAuto').checked;save('jb.djauto',djAuto);dr
 drawDjG();
 $('djE').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;djE=b.dataset.e;for(const x of $('djE').children)x.classList.toggle('sel',x===b);djLoad()});
 
+/* ================= duim, sync ================= */
+function agoTxt(t){const d=Math.floor((Date.now()-t)/864e5);return d<1?'vandaag ververst':d===1?'gisteren ververst':d+' dagen oud'}
+$('likeB').onclick=()=>{const it=S.item;if(!it)return;const a=it.artists?.[0]?.name||'',mid=cur||S.sess?.mood||null;
+ if(likes.some(l=>l.u===it.uri)){likes=likes.filter(l=>l.u!==it.uri);toast('Duim weggehaald')}else{likes.push({u:it.uri,a,m:mid,t:Date.now()});likes=likes.slice(-300);bans=bans.filter(b=>b.u!==it.uri);save('jb.bans',bans);toast('Onthouden: meer van '+a+(mid&&MD(mid)?' bij '+MD(mid).n:''))}
+ save('jb.likes',likes);$('likeB').classList.toggle('on',likes.some(l=>l.u===it.uri))};
+$('banB').onclick=async()=>{const it=S.item;if(!it)return;const a=it.artists?.[0]?.name||'';bans.push({u:it.uri,a,t:Date.now()});bans=bans.slice(-300);likes=likes.filter(l=>l.u!==it.uri);save('jb.bans',bans);save('jb.likes',likes);
+ toast(bans.filter(b=>b.a===a).length>=2?a+' komt niet meer in je mixen':'Overgeslagen, dit nummer komt niet meer');S.cmd('next')};
+let syncing=false;
+async function syncFavs(all){if(syncing)return;if(!S.canPl()){toast('Log eerst opnieuw in (bovenaan)');return}syncing=true;$('syncB').disabled=true;
+ const list=(all?MOODS:getFavs().map(id=>MD(id)));let n=0;
+ try{for(const m of list){if(S.sess?.pl&&mpl[m.id]?.pl===S.sess.pl&&S.inJB())continue;$('syncB').textContent='Bezig '+(++n)+'/'+list.length;await S.moodPl(m,true);drawTiles()}
+  toast(n+' JB-playlists staan klaar in Spotify. Zoek "JB" in je bibliotheek of op CarPlay.')}catch(e){toast(e.message)}finally{syncing=false;$('syncB').disabled=false;$('syncB').innerHTML='Naar Spotify &#x21BB;&#xFE0E;'}}
+$('syncB').onclick=()=>syncFavs(false);
+/* op de achtergrond: de oudste favoriet verversen (max één per keer openen) */
+async function bgRefresh(){if(!S.token||!S.canPl())return;await loadTop();await mapTop();
+ const old=getFavs().map(id=>MD(id)).filter(m=>!mpl[m.id]||Date.now()-(mpl[m.id].t||0)>3*864e5).filter(m=>!(S.sess?.pl&&mpl[m.id]?.pl===S.sess.pl));
+ if(old.length){try{await S.moodPl(old[0],true);drawTiles()}catch(e){}}}
+setTimeout(bgRefresh,15000);
+
 /* ================= meer van dit ================= */
 const SCH_MORE={type:'object',additionalProperties:false,required:['track_queries'],properties:{
  track_queries:{type:'array',items:{type:'string'},description:'5 tot 8 Spotify-zoekopdrachten voor vergelijkbare nummers, bij voorkeur artist:"Naam" van gelijkaardige artiesten, of track:"titel" artist:"naam" voor specifieke nummers'}}};
 $('more').onclick=async()=>{const it=S.item;if(!it){toast('Er speelt niets');return}const b=$('more');b.disabled=true;
  try{const art=(it.artists||[]).map(a=>a.name);const yr=parseInt(it.album?.release_date)||0;let qs=[];
-  if(AK){try{const r=await claude('Er speelt nu "'+it.name+'" van '+art.join(', ')+(yr?' ('+yr+')':'')+'. Jonas wil meer muziek in die stijl en sfeer. Geef zoekopdrachten voor vergelijkbare nummers van vooral andere, gelijkaardige artiesten.',SCH_MORE);qs=(r.track_queries||[]).slice(0,8)}catch(e){toast(e.message)}}
+  if(AK){try{const r=await claude('Er speelt nu "'+it.name+'" van '+art.join(', ')+(yr?' ('+yr+')':'')+'. Jonas wil meer muziek in die stijl en sfeer.'+tasteTxt()+' Geef zoekopdrachten voor vergelijkbare nummers van vooral andere, gelijkaardige artiesten.',SCH_MORE);qs=(r.track_queries||[]).slice(0,8)}catch(e){toast(e.message)}}
   if(art[0])qs.push('artist:"'+art[0]+'"');
   if(!AK&&yr){const y0=Math.floor(yr/5)*5;qs.push('artist:"'+(art[1]||art[0])+'"','year:'+y0+'-'+(y0+4)+' '+(it.name.split(/[\s(]/)[0]||''))}
   toast('Meer zoeken zoals '+it.name+'…');
