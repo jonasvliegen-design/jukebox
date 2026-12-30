@@ -2676,7 +2676,7 @@ let cur=load('jb.cur',null),modes=load('jb.modes',{});
 /* ================= Spotify ================= */
 const S={
  cid:load('jb.cid',''),token:null,scope:load('jb.scope',''),sess:load('jb.sess',null),state:null,filling:false,exp:0,refresh:load('jb.rt',null),dev:null,
- redirect:location.origin+location.pathname.replace(/index\.html$/,''),
+ redirect:location.origin+(location.hostname.endsWith('github.io')?location.pathname.replace(/index\.html$/,''):location.pathname),
  async api(p,o={}){if(Date.now()>this.exp-60000)await this.doRefresh();
   const r=await fetch('https://api.spotify.com/v1'+p,{...o,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'}});
   if(r.status===401){this.expired=true;showRelog()}
@@ -3199,7 +3199,7 @@ function nyHtml(){const p=nyPhase();return p?.cd?`<div class="ny"><small>Nog</sm
 function qrSvg(txt){try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return ''}}
 
 let party=load('jb.party',null);const saveParty=()=>save('jb.party',party);
-const gUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'?feest='+party.room;
+const gUrl=()=>location.origin+(location.hostname.endsWith('github.io')?location.pathname.replace(/index\.html$/,''):location.pathname)+'?feest='+party.room;
 const Host={
  start(){if(!party){party={room:rid().slice(0,10),open:true,q:[],played:[],mid:null};saveParty()}
   Net.start([PT(party.room)+'/i'],(t,j)=>this.msg(j),up=>{if(up)this.pubState();drawParty()});clearInterval(this.hb);this.hb=setInterval(()=>this.pubState(),40000);
@@ -3300,7 +3300,7 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
 /* ---- nieuwe versie laden (GitHub Pages cachet tot 10 min) ---- */
 const VER=18;
 function reloadFresh(){const u=new URL(location.href);u.searchParams.delete('code');u.searchParams.set('v',Date.now().toString(36));location.replace(u.toString())}
-async function checkVer(manual){try{const r=await fetch(location.pathname.replace(/index\.html$/,'')+'?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER=(\d+);/);const v=m?+m[1]:0;
+async function checkVer(manual){try{const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER=(\d+);/);const v=m?+m[1]:0;
  if(v>VER){$('updBar').hidden=false;if(manual)reloadFresh()}else if(manual){if(v===VER)toast('Je hebt al de nieuwste versie (v'+VER+')');else reloadFresh()}}catch(e){if(manual)reloadFresh()}}
 $('updB').onclick=()=>{$('updB').textContent='Bezig…';checkVer(true)};$('updGo').onclick=reloadFresh;
 if(new URLSearchParams(location.search).get('v')){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.toString())}
