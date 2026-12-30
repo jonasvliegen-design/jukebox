@@ -200,7 +200,9 @@ body.retro .pkC.ch{outline-color:#e0262f}
 .pq li span{flex:1;display:flex;flex-direction:column;min-width:0}.pq b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pq small{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pq em{font-style:normal;font-weight:700;color:var(--glow)}.pq li.nx{outline:2px solid var(--glow)}.pq li.pend{opacity:.6}
 .vote{min-height:44px;border-radius:999px;padding:0 14px;flex:none}.vote.on{background:var(--glow);border-color:var(--glow);color:#000}
-body.guest .wrap>:not(#guest):not(.top){display:none!important}body.guest .dev{display:none}
+body.guest .wrap>:not(#guest):not(.top):not(.foot):not(.upd){display:none!important}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.upd{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:#fff;color:#000;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}body.guest .dev{display:none}
 #guest{display:grid;gap:12px}.gNow img{width:72px;height:72px;border-radius:12px;object-fit:cover;flex:none}.gNow span{display:flex;flex-direction:column;min-width:0}.gNow b{font-size:18px}.gNow small{color:var(--mut)}
 .gStat{margin:0;font-size:14px;color:var(--mut)}.gStat.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#3ddc84;margin-right:6px}
 .gHi{margin:0;font-weight:700}
@@ -227,7 +229,7 @@ body.playing .fsNow img{animation:spin 5s linear infinite}
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v17</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v18</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -291,6 +293,8 @@ body.playing .fsNow img{animation:spin 5s linear infinite}
     <div class="row" style="margin-top:10px"><button id="mAdd" class="pri">+ Mood toevoegen</button><button id="mReset" class="x">Standaardmoods terug</button></div>
   </details>
 
+  <div class="foot"><span class="mut" id="verT">Versie v18</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
+  <div class="upd" id="updBar" hidden><span>Er is een nieuwe versie van de jukebox.</span><button class="pri" id="updGo" type="button">Vernieuwen</button></div>
 </div>
 <section id="guest" hidden>
   <div class="np gNow" id="gNow"></div>
@@ -2815,7 +2819,7 @@ function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v17, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v18, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -3293,6 +3297,14 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
    this.pend.map(p=>`<li class="pend"><i></i><span><b>${esc(p.name)}</b><small>Wordt verstuurd…</small></span></li>`).join('');
   if(this.res)this.drawRes()}};
 
+/* ---- nieuwe versie laden (GitHub Pages cachet tot 10 min) ---- */
+const VER=18;
+function reloadFresh(){const u=new URL(location.href);u.searchParams.delete('code');u.searchParams.set('v',Date.now().toString(36));location.replace(u.toString())}
+async function checkVer(manual){try{const r=await fetch(location.pathname.replace(/index\.html$/,'')+'?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER=(\d+);/);const v=m?+m[1]:0;
+ if(v>VER){$('updBar').hidden=false;if(manual)reloadFresh()}else if(manual){if(v===VER)toast('Je hebt al de nieuwste versie (v'+VER+')');else reloadFresh()}}catch(e){if(manual)reloadFresh()}}
+$('updB').onclick=()=>{$('updB').textContent='Bezig…';checkVer(true)};$('updGo').onclick=reloadFresh;
+if(new URLSearchParams(location.search).get('v')){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.toString())}
+setTimeout(()=>checkVer(false),4000);setInterval(()=>{if(!document.hidden)checkVer(false)},10*60000);
 window.JB={S,Host,Net,gUrl:()=>gUrl(),get party(){return party},get log(){return window.LOG}};
 const FEEST=(new URLSearchParams(location.search).get('feest')||'').replace(/[^a-z0-9]/gi,'').slice(0,16);
 if(FEEST){Gst.start(FEEST)}else{
