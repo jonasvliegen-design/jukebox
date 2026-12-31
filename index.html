@@ -289,13 +289,16 @@ button.gR em{font-style:normal;flex:none;width:44px;height:44px;border-radius:50
 button.gR.done{opacity:.6}button.gR.done em{background:#3ddc84}
 .gK{margin:8px 2px 0;font-weight:700;color:var(--glow)}
 #nyBox:empty{display:none}
-.ny{z-index:11}.ny b{font-size:clamp(140px,42vw,420px)}.ny b.msg{font-size:clamp(44px,9vw,120px)}
+.ny{z-index:11}
+.rch{display:flex;gap:8px;flex-wrap:wrap}.rch button{min-height:48px;border-radius:999px;padding:0 16px}.rch button.on{background:var(--glow);border-color:var(--glow);color:#111}.rch button.busy{opacity:.5}
+.rbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;align-items:center;padding:10px 10px 10px 16px;border-radius:16px;background:#1db954;color:#04210f;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.rbar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rbar button{background:rgba(0,0,0,.2);border:0;color:#fff;min-height:44px}.ny b{font-size:clamp(140px,42vw,420px)}.ny b.msg{font-size:clamp(44px,9vw,120px)}
 </style>
 </head>
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v20</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v21</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -323,6 +326,10 @@ button.gR.done{opacity:.6}button.gR.done em{background:#3ddc84}
     <div class="sec"><h2>Favorieten</h2><button class="x ghost" id="syncB" title="Zet je favorieten als JB-playlists in Spotify">Naar Spotify &#x21BB;&#xFE0E;</button></div>
     <div class="tiles" id="tiles"></div>
     <p class="mut" style="margin:8px 2px 0">Lang indrukken op een mood: favoriet maken, nieuwe mix en meer. In de auto: kies "JB …" op het CarPlay-scherm of zeg "Hé Siri, speel JB Chill op Spotify".</p>
+    <div class="sec"><h2>Radio</h2><small class="mut">Speelt op dit toestel</small></div>
+    <div class="rch" id="rPre"></div>
+    <form id="rF" class="row" style="margin-top:8px"><input id="rQ" type="search" placeholder="Zoek een zender, bv. Radio 2 Limburg, BBC Radio 1" style="flex:1 1 200px" enterkeyhint="search" autocomplete="off"><button class="x" type="submit">Zoek</button></form>
+    <div id="rRes"></div>
     <details class="allm"><summary>Alle moods</summary><div class="tiles small" id="tilesAll"></div></details>
     <details class="allm"><summary>Problemen oplossen</summary>
       <div class="row" style="margin-top:6px"><button id="diag" class="x">Test verbinding</button><button id="diagCp" class="x" hidden>Kopieer resultaat</button></div>
@@ -360,7 +367,8 @@ button.gR.done{opacity:.6}button.gR.done em{background:#3ddc84}
     <div class="row" style="margin-top:10px"><button id="mAdd" class="pri">+ Mood toevoegen</button><button id="mReset" class="x">Standaardmoods terug</button></div>
   </details>
 
-  <div class="foot"><span class="mut" id="verT">Versie v20</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
+  <div class="foot"><span class="mut" id="verT">Versie v21</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
+  <div class="rbar" id="rBar" hidden><span id="rBarT"></span><button class="x" id="rBarP" aria-label="Pauze of verder">&#x23F8;&#xFE0E;</button><button class="x" id="rBarX" aria-label="Radio uit">&#x2715;</button></div>
   <div class="upd" id="updBar" hidden><span>Er is een nieuwe versie van de jukebox.</span><button class="pri" id="updGo" type="button">Vernieuwen</button></div>
 </div>
 <section id="guest" hidden>
@@ -2830,7 +2838,7 @@ const S={
    if(more.length<8){const a=it.artists?.[0]?.name;const extra=await this.mixTracks({tq:[...(a?['artist:"'+a+'"']:[]),...this.fillTq()]});more=more.concat(extra.filter(u=>!this.sess.uris.includes(u)&&!more.includes(u)))}
    more=more.slice(0,40);if(more.length){await this.plAdd(await this.curPl(),more);this.sess.uris.push(...more);save('jb.sess',this.sess);this.syncMood()}}).catch(()=>{}).finally(()=>{this.filling=false})},
  /* afspelen: eerst op een toestel uit de lijst, dan zonder toestel, anders Spotify-app openen */
- async start(body){
+ async start(body){try{Radio.stop()}catch(e){}
   this.lastErr='';const d=await this.pickDev().catch(()=>null);
   if(d){try{await this.api('/me/player/play?device_id='+encodeURIComponent(d.id),{method:'PUT',body:body&&JSON.stringify(body)});return d}catch(e){}}
   try{await this.api('/me/player/play',{method:'PUT',body:body&&JSON.stringify(body)});return true}catch(e){return null}},
@@ -2888,7 +2896,7 @@ function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v20, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v21, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -2923,7 +2931,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('button');const 
  if(b.dataset.act==='fav'){toggleFav(id);return}if(b.dataset.act==='fresh'){S.playMood(id,{mode:'jb',fresh:true});return}
  if(b.dataset.mode)S.playMood(id,{mode:b.dataset.mode});else if(b.dataset.act==='other')S.playMood(id,{mode:'list',other:true});
  else if(b.dataset.act==='pick'){$('setup').open=true;const x=document.querySelector('[data-e="'+id+'"]');if(x){x.click()}else $('setup').scrollIntoView({behavior:'smooth'})}});
-$('prev').onclick=()=>S.cmd('previous');$('next').onclick=async()=>{if(party&&S.item&&party.insFor!==S.item.uri){if(await Host.close(true,true))return}S.cmd('next')};$('pp').onclick=()=>S.cmd('pp');
+$('prev').onclick=()=>{if(Radio.on){Radio.step(-1);return}S.cmd('previous')};$('next').onclick=async()=>{if(Radio.on){Radio.step(1);return}if(party&&S.item&&party.insFor!==S.item.uri){if(await Host.close(true,true))return}S.cmd('next')};$('pp').onclick=()=>{if(Radio.on){Radio.toggle();return}S.cmd('pp')};
 $('goSetup').onclick=()=>{$('setup').open=true;$('setup').scrollIntoView({behavior:'smooth'})};
 
 /* ================= instellen ================= */
@@ -3427,13 +3435,40 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
   this.drawRes();if(st?.theme)setTheme(st.theme)}};
 
 /* ---- nieuwe versie laden (GitHub Pages cachet tot 10 min) ---- */
-const VER=20;
+const VER=21;
 function reloadFresh(){const u=new URL(location.href);u.searchParams.delete('code');u.searchParams.set('v',Date.now().toString(36));location.replace(u.toString())}
 async function checkVer(manual){try{const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER=(\d+);/);const v=m?+m[1]:0;
  if(v>VER){$('updBar').hidden=false;if(manual)reloadFresh()}else if(manual){if(v===VER)toast('Je hebt al de nieuwste versie (v'+VER+')');else reloadFresh()}}catch(e){if(manual)reloadFresh()}}
 $('updB').onclick=()=>{$('updB').textContent='Bezig…';checkVer(true)};$('updGo').onclick=reloadFresh;
 if(new URLSearchParams(location.search).get('v')){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.toString())}
 setTimeout(()=>checkVer(false),4000);setInterval(()=>{if(!document.hidden)checkVer(false)},10*60000);
+/* ================= online radio (radio-browser.info, gratis en zonder account) ================= */
+const RB=['https://de1.api.radio-browser.info','https://fi1.api.radio-browser.info','https://all.api.radio-browser.info','https://de2.api.radio-browser.info'];
+const RPRE=[['MNM','MNM','BE'],['Studio Brussel','Studio Brussel','BE'],['Radio 2 Limburg','Radio 2 Limburg','BE'],['Qmusic','Qmusic','BE'],['Joe','Joe','BE'],['Nostalgie','Nostalgie','BE'],['TOPradio','TOPradio','BE'],['Radio 1','Radio 1','BE'],['Willy','Willy','BE'],['Radio 538','Radio 538','NL']];
+const Radio={on:false,st:null,list:[],a:null,
+ audio(){if(!this.a){this.a=new Audio();this.a.preload='none';this.a.addEventListener('error',()=>{if(this.on){toast('Deze zender speelt niet af, probeer een andere');this.on=false;this.bar()}});this.a.addEventListener('playing',()=>this.bar());this.a.addEventListener('pause',()=>this.bar())}return this.a},
+ async find(q,cc){let last;for(const h of RB){try{const ps=new URLSearchParams({name:q,hidebroken:'true',order:'votes',reverse:'true',limit:'20'});if(cc)ps.set('countrycode',cc);
+   const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),6000);const r=await fetch(h+'/json/stations/search?'+ps,{signal:ctl.signal});clearTimeout(tm);if(!r.ok){last=r.status;continue}
+   const j=await r.json();const seen=new Set();return (Array.isArray(j)?j:[]).filter(x=>/^https:\/\//.test(x.url_resolved||x.url||'')&&!seen.has((x.name||'').toLowerCase().trim())&&seen.add((x.name||'').toLowerCase().trim())).map(x=>({id:x.stationuuid,name:clip(x.name,60).trim(),url:/^https:/.test(x.url_resolved||'')?x.url_resolved:x.url,logo:okImg(x.favicon),cc:x.countrycode||'',tags:clip(x.tags,60)}))}catch(e){last=e.message}}
+  throw new Error('Radiozenders even niet bereikbaar'+(last?' ('+last+')':''))},
+ async play(st){if(!st)return;const a=this.audio();this.st=st;this.on=true;save('jb.radio',st);this.bar();
+  if(S.token&&S.state?.is_playing)S.api('/me/player/pause',{method:'PUT'}).catch(()=>{});
+  a.src=st.url;try{await a.play()}catch(e){this.on=false;this.bar();toast('Afspelen lukt niet: '+(e.message||e));return}
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:st.name,artist:'Radio',artwork:st.logo?[{src:st.logo}]:[]});navigator.mediaSession.setActionHandler('pause',()=>this.toggle());navigator.mediaSession.setActionHandler('play',()=>this.toggle());navigator.mediaSession.setActionHandler('nexttrack',()=>this.step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>this.step(-1))}catch(e){}}
+  toast('Radio: '+st.name)},
+ async preset(i){const p=RPRE[i];if(!p)return;const b=document.querySelector(`[data-rp="${i}"]`);if(b)b.classList.add('busy');
+  try{let l=await this.find(p[1],p[2]);const exact=l.find(x=>x.name.toLowerCase()===p[1].toLowerCase())||l.find(x=>x.name.toLowerCase().startsWith(p[1].toLowerCase()))||l[0];if(!exact)throw new Error(p[0]+' niet gevonden');this.pi=i;await this.play(exact)}catch(e){toast(e.message)}finally{if(b)b.classList.remove('busy')}},
+ step(d){const n=RPRE.length;const i=((this.pi??-1)+d+n)%n;this.preset(i)},
+ toggle(){const a=this.audio();if(!this.st)return;if(a.paused){this.on=true;a.play().catch(()=>{})}else a.pause();this.bar()},
+ stop(){if(!this.a||!this.on&&this.a.paused)return;this.on=false;try{this.a.pause();this.a.removeAttribute('src');this.a.load()}catch(e){}this.bar()},
+ bar(){const b=$('rBar');if(!b)return;const play=this.on&&this.a&&!this.a.paused;b.hidden=!this.on;if(this.on)$('rBarT').textContent=(play?'Nu op de radio: ':'Radio gepauzeerd: ')+this.st.name;$('rBarP').innerHTML=play?'&#x23F8;&#xFE0E;':'&#x25B6;&#xFE0E;';
+  document.querySelectorAll('[data-rp]').forEach(x=>x.classList.toggle('on',this.on&&this.pi===+x.dataset.rp))}};
+$('rPre').innerHTML=RPRE.map((p,i)=>`<button class="x" data-rp="${i}">${esc(p[0])}</button>`).join('');
+$('rPre').onclick=e=>{const b=e.target.closest('[data-rp]');if(b)Radio.preset(+b.dataset.rp)};
+let rList=[];$('rF').onsubmit=async e=>{e.preventDefault();const q=$('rQ').value.trim();if(q.length<2)return;$('rRes').innerHTML='<p class="mut">Zoeken…</p>';
+ try{rList=(await Radio.find(q)).slice(0,10);$('rRes').innerHTML=rList.length?rList.map((r,i)=>`<button class="gR" data-ri="${i}">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:'<i></i>'}<span><b>${esc(r.name)}</b><small>${esc([r.cc,r.tags].filter(Boolean).join(' · '))}</small></span><em>&#x25B6;&#xFE0E;</em></button>`).join(''):'<p class="mut">Geen zender gevonden</p>'}catch(er){$('rRes').innerHTML='<p class="mut">'+esc(er.message)+'</p>'}};
+$('rRes').onclick=e=>{const b=e.target.closest('[data-ri]');if(!b)return;Radio.pi=null;Radio.play(rList[+b.dataset.ri])};
+$('rBarP').onclick=()=>Radio.toggle();$('rBarX').onclick=()=>{Radio.stop();toast('Radio uit')};
 window.JB={S,Host,Net,gUrl:()=>gUrl(),get party(){return party},get log(){return window.LOG}};
 const FEEST=(new URLSearchParams(location.search).get('feest')||'').replace(/[^a-z0-9]/gi,'').slice(0,16);
 if(FEEST){Gst.start(FEEST)}else{
