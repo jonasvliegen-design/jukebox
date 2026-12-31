@@ -335,7 +335,7 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v24</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v25</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -404,7 +404,7 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
     <div class="row" style="margin-top:10px"><button id="mAdd" class="pri">+ Mood toevoegen</button><button id="mReset" class="x">Standaardmoods terug</button></div>
   </details>
 
-  <div class="foot"><span class="mut" id="verT">Versie v24</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
+  <div class="foot"><span class="mut" id="verT">Versie v25</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
   <div class="rbar" id="rBar" hidden><span id="rBarT"></span><button class="x" id="rBarP" aria-label="Pauze of verder">&#x23F8;&#xFE0E;</button><button class="x" id="rBarX" aria-label="Radio uit">&#x2715;</button></div>
   <div class="upd" id="updBar" hidden><span>Er is een nieuwe versie van de jukebox.</span><button class="pri" id="updGo" type="button">Vernieuwen</button></div>
 </div>
@@ -2936,7 +2936,7 @@ function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v24, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v25, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -3378,11 +3378,11 @@ const Host={
   S.api('/me/player/play'+dq,{method:'PUT',body:JSON.stringify(body)}).then(()=>setTimeout(()=>S.poll(),1500)).catch(e=>toast(e.message))}
 };
 function partyQ(cls){return party.q.length?party.q.map((x,i)=>`<li class="${cls||''}">${x.img?`<img src="${esc(x.img)}" alt="">`:'<i></i>'}<span><b>${esc(x.name)}</b><small>${esc(x.artist)} · door ${esc(x.by)} · nog ${Math.max(1,5-((party.round||0)-(x.r||0)))} nrs</small></span><em>${Host.nv(x.uri)} &#x2665;&#xFE0E;</em>${cls?'':`<button class="x" data-del="${i}" aria-label="Verwijder">&#x2715;</button>`}</li>`).join(''):'<li class="mut">Nog geen aanvragen.</li>'}
-const THEMES={nieuwjaar:{n:'Nieuwjaar',h:'OUDJAARSEDITIE',sub:()=>'✦ Op naar '+(new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear())+' ✦',q:['party hits','meezingers','new year']},
- verjaardag:{n:'Verjaardag',h:'VERJAARDAGSFEEST',sub:()=>'🎂 Hiep hiep hoera 🎂',q:['party hits','birthday','meezingers']},
- carnaval:{n:'Carnaval',h:'CARNAVALSEDITIE',sub:()=>'🎉 Alaaf! 🎉',q:['carnaval','apres ski','schlager party']},
- zomer:{n:'Zomerfeest',h:'ZOMERFEEST',sub:()=>'☀ Zon en zomerhits ☀',q:['summer hits','zomer hits','tropical house']},
- disco:{n:'Disco',h:'DISCO NIGHT',sub:()=>'✦ Op de dansvloer ✦',q:['disco classics','dance classics','funk']}};
+const THEMES={nieuwjaar:{n:'Nieuwjaar',h:'OUDJAARSEDITIE',sub:()=>'✦ Op naar '+(new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear())+' ✦',q:['party hits','meezingers','new year'],pq:['party hits','feest meezingers','nederlandstalige feest hits','dance hits','new year party','top 2000 meezingers','apres ski hits','foute party']},
+ verjaardag:{n:'Verjaardag',h:'VERJAARDAGSFEEST',sub:()=>'🎂 Hiep hiep hoera 🎂',q:['party hits','birthday','meezingers'],pq:['party hits','birthday party','feest meezingers','dance hits','nederlandstalige feest hits','throwback party']},
+ carnaval:{n:'Carnaval',h:'CARNAVALSEDITIE',sub:()=>'🎉 Alaaf! 🎉',q:['carnaval','apres ski','schlager party'],pq:['carnaval hits','limburgse carnaval','apres ski hits','schlager party','foute party','feest meezingers']},
+ zomer:{n:'Zomerfeest',h:'ZOMERFEEST',sub:()=>'☀ Zon en zomerhits ☀',q:['summer hits','zomer hits','tropical house'],pq:['summer hits','zomer hits','tropical house','latin party','beach party','reggaeton hits']},
+ disco:{n:'Disco',h:'DISCO NIGHT',sub:()=>'✦ Op de dansvloer ✦',q:['disco classics','dance classics','funk'],pq:['disco classics','dance classics','funk classics','80s party','90s dance hits','nu disco']}};
 const defTheme=()=>{const d=new Date();return (d.getMonth()===11&&d.getDate()>=30)||(d.getMonth()===0&&d.getDate()===1)?'nieuwjaar':'disco'};
 function fx(th){let f=$('fx');if(!th){if(f)f.remove();return}if(f&&f.dataset.th===th)return;if(!f){f=document.createElement('div');f.id='fx';f.setAttribute('aria-hidden','true');document.body.insertBefore(f,document.body.children[1]||null)}f.dataset.th=th;
  const R=(a,b)=>(a+Math.random()*(b-a)).toFixed(1);let h='';
@@ -3417,7 +3417,7 @@ function drawParty(){const b=$('partyBox');if(!b)return;document.body.classList.
  if(!party){b.innerHTML=`<div class="pty off"><span><b>Feestmodus</b><small>Gasten scannen een QR-code en kiezen of stemmen mee op hun eigen gsm, zonder Spotify.</small></span><button class="pri" id="pStart">Start feest</button></div>`;$('pStart').onclick=()=>Host.start();return}
  const up=Net.up();
  b.innerHTML=`<div class="pty"><div class="ptyH"><span><b>Feestmodus aan</b><small>${up?'Gasten kunnen meedoen':'Verbinden met het gastenkanaal…'}</small></span><button class="pri" id="pFs">Feestscherm</button></div>
- <div class="ptyQ"><div class="qr">${qrSvg(gUrl())}</div><div><p class="mut" style="margin:0 0 6px">Laat gasten deze code scannen, of stuur de link:</p><code>${esc(gUrl())}</code><div class="row" style="margin-top:8px"><button class="x" id="pCopy">Kopieer link</button><button class="x" id="pOpen">${party.open?'Aanvragen sluiten':'Aanvragen openen'}</button><button class="x" id="pMsg">${party.msgs===false?'Berichtjes aanzetten':'Berichtjes uitzetten'}</button></div></div></div>
+ <div class="ptyQ"><div class="qr">${qrSvg(gUrl())}</div><div><p class="mut" style="margin:0 0 6px">Laat gasten deze code scannen, of stuur de link:</p><code>${esc(gUrl())}</code><div class="row" style="margin-top:8px"><button class="x" id="pCopy">Kopieer link</button><button class="x" id="pOpen">${party.open?'Aanvragen sluiten':'Aanvragen openen'}</button><button class="x" id="pPl">🎵 Feestplaylist spelen</button><button class="x" id="pMsg">${party.msgs===false?'Berichtjes aanzetten':'Berichtjes uitzetten'}</button></div></div></div>
  ${party.nextUp?`<p class="mut" style="margin:10px 0 0">Hierna: <b style="color:var(--ink)">${esc(party.nextUp.name)}</b> (door ${esc(party.nextUp.by)})</p>`:''}
  <h3 class="pH">Stem voor het volgende nummer <small class="mut" id="pClose"></small></h3>${roundHtml(Host.roundOut())}<div class="row" style="margin-top:8px"><button class="x" id="pNow">Stemming nu afsluiten: winnaar komt hierna</button></div>
  <h3 class="pH">Wachtrij van de gasten</h3><ul class="pq">${partyQ()}</ul>
@@ -3431,6 +3431,7 @@ function drawParty(){const b=$('partyBox');if(!b)return;document.body.classList.
  $('pNow').onclick=()=>Host.close(true);
  b.querySelector('.thC').onclick=e=>{const x=e.target.closest('[data-th]');if(!x)return;party.theme=x.dataset.th;saveParty();setTheme(party.theme);Host.loadSug();Host.pubState();drawParty();toast('Thema: '+THEMES[party.theme].n)};
  $('pOpen').onclick=()=>{party.open=!party.open;saveParty();Host.pubState();drawParty()};
+ $('pPl').onclick=()=>{const T=THEMES[party.theme||'nieuwjaar'];S.playTerms(T.n+' feestmix',T.pq||T.q).then(()=>Host.loadSug())};
  $('pMsg').onclick=()=>{party.msgs=party.msgs===false;saveParty();Host.pubState();drawParty();toast(party.msgs?'Berichtjes aan':'Berichtjes uit')};
  $('pStop').onclick=e=>{if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Zeker? Tik nog eens om te stoppen';return}Host.stop();toast('Feest gestopt')};
  b.querySelector('.pq').onclick=e=>{const x=e.target.closest('[data-del]');if(!x)return;const del=party.q.splice(+x.dataset.del,1)[0];if(del&&party.rv)delete party.rv[del.uri];saveParty();Host.pubState();drawParty()};
@@ -3491,7 +3492,7 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
   this.drawRes();if(st?.theme)setTheme(st.theme)}};
 
 /* ---- nieuwe versie laden (GitHub Pages cachet tot 10 min) ---- */
-const VER=24;
+const VER=25;
 function reloadFresh(){const u=new URL(location.href);u.searchParams.delete('code');u.searchParams.set('v',Date.now().toString(36));location.replace(u.toString())}
 async function checkVer(manual){try{const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER=(\d+);/);const v=m?+m[1]:0;
  if(v>VER){$('updBar').hidden=false;if(manual)reloadFresh()}else if(manual){if(v===VER)toast('Je hebt al de nieuwste versie (v'+VER+')');else reloadFresh()}}catch(e){if(manual)reloadFresh()}}
