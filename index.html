@@ -335,7 +335,7 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v28</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v29</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -404,7 +404,7 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
     <div class="row" style="margin-top:10px"><button id="mAdd" class="pri">+ Mood toevoegen</button><button id="mReset" class="x">Standaardmoods terug</button></div>
   </details>
 
-  <div class="foot"><span class="mut" id="verT">Versie v28</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
+  <div class="foot"><span class="mut" id="verT">Versie v29</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
   <div class="rbar" id="rBar" hidden><span id="rBarT"></span><button class="x" id="rBarP" aria-label="Pauze of verder">&#x23F8;&#xFE0E;</button><button class="x" id="rBarX" aria-label="Radio uit">&#x2715;</button></div>
   <div class="upd" id="updBar" hidden><span>Er is een nieuwe versie van de jukebox.</span><button class="pri" id="updGo" type="button">Vernieuwen</button></div>
 </div>
@@ -422,7 +422,7 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
   <ul class="pq" id="gList"></ul>
   <div class="sec" style="margin:4px 0 0"><h2>Stem voor het volgende nummer</h2><small class="mut" id="gClose"></small></div>
   <div id="gRound"></div>
-  <p class="mut" style="margin-top:14px">Je hebt één stem: tik op een nummer in de stemming (nog eens tikken of een ander kiezen mag). Het nummer met de meeste stemmen speelt meteen na het huidige. Elk aangevraagd nummer komt in de wachtrij en wordt gespeeld; stemmen bepalen welk eerst komt. Is er een van jouw nummers gespeeld, dan mag je er een nieuw aanvragen.</p>
+  <p class="mut" style="margin-top:14px">Geef een ♥ aan zoveel nummers als je wil (nog eens tikken haalt je ♥ weg). Het nummer met de meeste ♥ speelt na het huidige. Elk aangevraagd nummer komt in de wachtrij en wordt gespeeld; stemmen bepalen welk eerst komt. Is er een van jouw nummers gespeeld, dan mag je er een nieuw aanvragen.</p>
 </section>
 <div class="fs" id="fs" hidden><button class="x fsX" id="fsX" aria-label="Sluit feestscherm">&#x2715;</button><div class="fsIn" id="fsIn"></div></div>
 <div class="dj" id="dj" hidden role="dialog" aria-labelledby="djT"><div class="djIn">
@@ -2937,7 +2937,7 @@ function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v28, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v29, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -3339,7 +3339,7 @@ const Host={
    if(party.played.some(x=>x.uri===u))return this.reply(g,'Dat nummer is vanavond al gespeeld',u);
    if(party.q.filter(x=>x.g===g).length>=3)return this.reply(g,'Je hebt al 3 nummers in de wachtrij. Wacht tot er een gespeeld is.',u);
    party.q.push({uri:u,name:clip(j.name,90),artist:clip(j.artist,90),img:okImg(j.img),by:clip(j.n,24)||'Gast',g,t:Date.now(),r:party.round||0,v:[]});this.order();saveParty();this.pubState();drawParty();this.reply(g,'Aangevraagd!',u)}
-  if(j.t==='rv'){const u=String(j.uri||'');if(!this.cands().some(c=>c.uri===u))return;party.rv=party.rv||{};const had=(party.rv[u]||[]).includes(g);for(const k in party.rv)party.rv[k]=party.rv[k].filter(x=>x!==g);if(!had)(party.rv[u]=party.rv[u]||[]).push(g);this.order();saveParty();this.pubState();drawParty();return}
+  if(j.t==='rv'){const u=String(j.uri||'');if(!this.cands().some(c=>c.uri===u))return;party.rv=party.rv||{};const had=(party.rv[u]||[]).includes(g);if(had)party.rv[u]=party.rv[u].filter(x=>x!==g);else (party.rv[u]=party.rv[u]||[]).push(g);this.order();saveParty();this.pubState();drawParty();return}
   if(j.t==='vote'){const x=party.q.find(x=>x.uri===j.uri);if(!x)return;const k=x.v.indexOf(g);if(k>=0){if(x.g!==g)x.v.splice(k,1)}else x.v.push(g);this.order();saveParty();this.pubState();drawParty()}},
  search(j,g){this.sq=this.sq||{};this.ls=this.ls||{};this.stm=this.stm||{};this.sq[g]=j;const wait=450-(Date.now()-(this.ls[g]||0));clearTimeout(this.stm[g]);if(wait>0){this.stm[g]=setTimeout(()=>this.search2(g),wait);return}this.search2(g)},
  async search2(g){const j=this.sq[g];if(!j)return;this.sq[g]=null;this.ls[g]=Date.now();const q=clip(j.q,100).trim();if(!q)return;const to=PT(party.room)+'/o/'+g;
@@ -3353,8 +3353,8 @@ const Host={
    const seen=new Set(),out=[];for(const t of rs.flatMap(r=>r?.tracks?.items||[]))if(t&&!isJunk(t)&&!isKids(t)&&!seen.has(t.uri)){seen.add(t.uri);out.push({uri:t.uri,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),img:okImg(t.album?.images?.[2]?.url||t.album?.images?.[1]?.url||'')})}
    for(let i=out.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[out[i],out[k]]=[out[k],out[i]]}if(!party)return;party.sug=out.slice(0,10);party.sugTh=th;saveParty();this.pubState()}catch(e){}},
  addHost(t){if(!party||!t)return;const u=t.uri;const ex=party.q.find(x=>x.uri===u);if(!ex)party.q.push({r:party.round||0,uri:u,name:clip(t.name,90),artist:clip((t.artists||[]).map(a=>a.name).join(', ')||t.artist,90),img:okImg(t.album?.images?.[2]?.url||t.img||''),by:'DJ',g:'host',t:Date.now(),v:[]});this.order();saveParty();this.pubState();drawParty()},
- cands(){if(!party)return[];const it=S.item,N=10,out=party.q.filter(x=>x.uri!==it?.uri).slice(0,N).map(x=>({uri:x.uri,name:x.name,artist:x.artist,img:x.img,by:x.by,g:x.g,src:'req',left:5-((party.round||0)-(x.r||0))}));
-  const fill=[...(party.dj&&party.dj.for===it?.uri?party.dj.c:[]),...(party.sug||[]).map(x=>({...x,by:'DJ',src:'dj'}))];if(out.length<N)for(const d of fill){if(out.length>=N)break;if(d.uri!==it?.uri&&!out.some(o=>o.uri===d.uri)&&!party.played.some(p=>p.uri===d.uri))out.push(d)}return out},
+ cands(){if(!party)return[];const it=S.item,N=15,out=party.q.filter(x=>x.uri!==it?.uri).slice(0,N).map(x=>({uri:x.uri,name:x.name,artist:x.artist,img:x.img,by:x.by,g:x.g,src:'req',left:5-((party.round||0)-(x.r||0))}));
+  const fill=[...(party.dj&&party.dj.for===it?.uri?party.dj.c:[]),...(party.sug||[]).map(x=>({...x,by:'DJ',src:'dj'}))];if(!out.length)for(const d of fill){if(out.length>=10)break;if(d.uri!==it?.uri&&!out.some(o=>o.uri===d.uri)&&!party.played.some(p=>p.uri===d.uri))out.push(d)}return out},
  closeIn(){const st=this.st,it=st?.item;if(!it||!party||party.insFor===it.uri||!st.is_playing)return null;return Math.max(0,(it.duration_ms||0)-(st.progress_ms||0)-40000-(Date.now()-(this.stAt||Date.now())))},
  roundOut(){const rv=party.rv||{};return {id:party.round||0,closeIn:this.closeIn(),c:this.cands().map(c=>({uri:c.uri,name:c.name,artist:c.artist,img:c.img,by:c.by,g:c.g,src:c.src,left:c.left,v:(rv[c.uri]||[]).slice(0,80)}))}},
  djReady(){if(!party||!S.item||djFor!==S.item.uri||!djItems.length)return;party.dj={for:djFor,c:djItems.slice(0,8).map(c=>({uri:c.t.uri,name:c.t.name,artist:(c.t.artists||[]).map(a=>a.name).join(', '),img:okImg(c.t.album?.images?.[2]?.url||c.t.album?.images?.[1]?.url||''),by:'DJ',src:'dj'}))};saveParty();this.pubState();drawParty()},
@@ -3428,7 +3428,7 @@ function drawParty(){const b=$('partyBox');if(!b)return;document.body.classList.
  <h3 class="pH">Thema</h3><div class="row thC">${Object.entries(THEMES).map(([k,T])=>`<button class="x${(party.theme||'nieuwjaar')===k?' sel':''}" data-th="${k}">${esc(T.n)}</button>`).join('')}</div>
  ${(party.theme||'nieuwjaar')==='nieuwjaar'?`<details class="midD"${party.mid?'':''}><summary>Middernachtnummer ${party.mid?'· '+esc(party.mid.name):'(optioneel)'}</summary><p class="mut" style="margin:0 0 6px">Om 23:59:50 telt het scherm groot af van 10 naar 0, ook zonder middernachtnummer. ${party.mid?'Klokslag 00:00 speelt: <b style="color:var(--ink)">'+esc(party.mid.name)+'</b> – '+esc(party.mid.artist):'Kies hier een nummer dat precies op 0 start (laat de jukebox daarvoor open staan).'}</p>
  <form class="row" id="pMidF"><input id="pMidQ" placeholder="bv. Auld Lang Syne, Happy New Year ABBA" style="flex:1 1 180px"><button class="x" type="submit">Zoek</button>${party.mid?'<button class="x" type="button" id="pMidX">Wis</button>':''}</form><div id="pMidR" class="pl"></div></details>`:''}
- <p class="mut" style="margin:12px 0 6px">Elke ronde zijn er 3 kandidaten: de best gestemde aanvragen, aangevuld met voorstellen van de DJ. 40 seconden voor het einde van het nummer sluit de stemming en komt de winnaar meteen hierna. Aanvragen van gasten blijven in de wachtrij tot ze gespeeld zijn. Max 3 wachtende aanvragen per gast.</p>
+ <p class="mut" style="margin:12px 0 6px">De stemlijst is de feestlijst van de gasten; voorstellen van de DJ komen er enkel in als die lijst leeg is. Elke gast mag op meerdere nummers stemmen. 40 seconden voor het einde van het nummer sluit de stemming en komt de winnaar meteen hierna. Aanvragen van gasten blijven in de wachtrij tot ze gespeeld zijn. Max 3 wachtende aanvragen per gast.</p>
  <button class="x" id="pStop">Stop feest</button></div>`;
  $('pFs').onclick=()=>{$('fs').hidden=false;drawFs();wake(true);try{document.documentElement.requestFullscreen?.()}catch(e){}};
  $('pCopy').onclick=()=>navigator.clipboard?.writeText(gUrl()).then(()=>toast('Link gekopieerd'),()=>toast(gUrl()));
@@ -3462,7 +3462,7 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
    const s=this.s;setTimeout(()=>{if(this.s===s&&this.res?.busy){this.res={err:'De jukebox antwoordt niet. Probeer zo opnieuw.'};this.drawRes()}},9000)};
   let gt=null;$('gQ').oninput=()=>{clearTimeout(gt);gt=setTimeout(go,550)};$('gSearch').onsubmit=e=>{e.preventDefault();clearTimeout(gt);go();$('gQ').blur()};
   $('gRes').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;const list=this.res?.items||(!this.res?this.st?.sug:null)||[];const t=list[+b.dataset.r];if(!t)return;this.req(t);b.disabled=true;b.classList.add('done')};
-  $('gRound').onclick=e=>{const b=e.target.closest('[data-rv]');if(!b||!this.st?.round)return;const c=this.st.round.c[+b.dataset.rv];if(!c)return;Net.pub(PT(room)+'/i',{t:'rv',g:this.id,uri:c.uri});const had=c.v.includes(this.id);for(const x of this.st.round.c)x.v=x.v.filter(v=>v!==this.id);if(!had)c.v.push(this.id);this.draw();if(!had)toast('Gestemd op '+c.name)};
+  $('gRound').onclick=e=>{const b=e.target.closest('[data-rv]');if(!b||!this.st?.round)return;const c=this.st.round.c[+b.dataset.rv];if(!c)return;Net.pub(PT(room)+'/i',{t:'rv',g:this.id,uri:c.uri});const had=c.v.includes(this.id);if(had)c.v=c.v.filter(v=>v!==this.id);else c.v.push(this.id);this.draw();toast((had?'Stem weg van ':'♥ voor ')+c.name)};
   setInterval(()=>this.tickT(),1000);
   $('gEmo').innerHTML=EMO.map(e=>`<button type="button" data-e="${e}" aria-label="${e}">${e}</button>`).join('');
   let le=0;$('gEmo').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const now=Date.now();if(now-le<700)return;le=now;Net.pub(PT(room)+'/e',{t:'emo',e:b.dataset.e,g:this.id});Fun.emo({e:b.dataset.e},true);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')};
@@ -3496,7 +3496,7 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
   this.drawRes();if(st?.theme)setTheme(st.theme)}};
 
 /* ---- nieuwe versie laden (GitHub Pages cachet tot 10 min) ---- */
-const VER=28;
+const VER=29;
 function reloadFresh(){const u=new URL(location.href);u.searchParams.delete('code');u.searchParams.set('v',Date.now().toString(36));location.replace(u.toString())}
 async function checkVer(manual){try{const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER=(\d+);/);const v=m?+m[1]:0;
  if(v>VER){$('updBar').hidden=false;if(manual)reloadFresh()}else if(manual){if(v===VER)toast('Je hebt al de nieuwste versie (v'+VER+')');else reloadFresh()}}catch(e){if(manual)reloadFresh()}}
