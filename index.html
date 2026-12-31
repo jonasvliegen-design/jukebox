@@ -335,7 +335,7 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v29</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v30</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -404,7 +404,7 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
     <div class="row" style="margin-top:10px"><button id="mAdd" class="pri">+ Mood toevoegen</button><button id="mReset" class="x">Standaardmoods terug</button></div>
   </details>
 
-  <div class="foot"><span class="mut" id="verT">Versie v29</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
+  <div class="foot"><span class="mut" id="verT">Versie v30</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
   <div class="rbar" id="rBar" hidden><span id="rBarT"></span><button class="x" id="rBarP" aria-label="Pauze of verder">&#x23F8;&#xFE0E;</button><button class="x" id="rBarX" aria-label="Radio uit">&#x2715;</button></div>
   <div class="upd" id="updBar" hidden><span>Er is een nieuwe versie van de jukebox.</span><button class="pri" id="updGo" type="button">Vernieuwen</button></div>
 </div>
@@ -2862,15 +2862,15 @@ const S={
  async playList(uris,sess,keep){
   if(!this.canPl())return this.start({uris:keep&&this.item?[...uris]:uris});
   let pos=0;if(keep&&this.item){uris=[this.item.uri,...uris.filter(u=>u!==this.item.uri)];pos=(this.state?.progress_ms||0)+700}
-  const id=await this.jbSet(uris);this.sess={...sess,uris};save('jb.sess',this.sess);
+  const id=await this.jbSet(uris);this.sess={...sess,uris};this.posHint=0;save('jb.sess',this.sess);
   const ok=await this.start(Object.assign({context_uri:'spotify:playlist:'+id,offset:{position:0}},pos?{position_ms:pos}:{}));
   if(ok){const dq=ok.id?'&device_id='+encodeURIComponent(ok.id):'';this.api('/me/player/shuffle?state=false'+dq,{method:'PUT'}).catch(()=>{});this.api('/me/player/repeat?state=off'+dq,{method:'PUT'}).catch(()=>{})}
   return ok},
  /* nummer(s) direct na het huidige zetten */
- async insertNext(uris){
+ async insertNext(uris){this.lastIns=null;
   if(!this.canPl()){for(const u of uris)await this.api('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});return true}
-  if(this.inJB()&&this.sess?.uris){const it=this.item;let i=this.sess.uris.indexOf(it?.uri);if(i<0&&it?.linked_from?.uri)i=this.sess.uris.indexOf(it.linked_from.uri);
-   if(i<0){for(const u of uris)await this.api('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});return true}const pos=i+1;await this.plAdd(await this.curPl(),uris,pos);this.sess.uris.splice(pos,0,...uris);save('jb.sess',this.sess);this.syncMood();return true}
+  if(this.inJB()&&this.sess?.uris){const it=this.item;const h=Math.max(0,(this.posHint||0)-1);let i=this.sess.uris.indexOf(it?.uri,h);if(i<0)i=this.sess.uris.indexOf(it?.uri);if(i<0&&it?.linked_from?.uri)i=this.sess.uris.indexOf(it.linked_from.uri);
+   if(i<0){for(const u of uris)await this.api('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});return true}const pos=i+1;this.lastIns=pos;this.posHint=pos;await this.plAdd(await this.curPl(),uris,pos);this.sess.uris.splice(pos,0,...uris);save('jb.sess',this.sess);this.syncMood();return true}
   const tq=this.fillTq();const fill=await this.mixTracks({tq});return this.playList([...uris,...fill],{kind:'dj',tq,label:'DJ'},true)},
  /* bijvullen zodat de muziek nooit stopt */
  refill(){const it=this.item;if(!it||this.filling||!this.inJB()||!this.sess?.uris||this.sess.uris.length>300)return;const i=this.sess.uris.indexOf(it.uri);if(i<0||this.sess.uris.length-i>6)return;
@@ -2937,7 +2937,7 @@ function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v29, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v30, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -3336,7 +3336,7 @@ const Host={
   if(j.t==='req'){const u=String(j.uri||'');if(!/^spotify:track:[A-Za-z0-9]{10,40}$/.test(u))return;
    const ex=party.q.find(x=>x.uri===u)||this.cands().find(x=>x.uri===u);if(ex)return this.reply(g,'Staat al in de stemming: tik erop om te stemmen',u);
    if(!party.open)return this.reply(g,'Aanvragen staan even dicht',u);
-   if(party.played.some(x=>x.uri===u))return this.reply(g,'Dat nummer is vanavond al gespeeld',u);
+   if(S.item?.uri===u)return this.reply(g,'Dat nummer speelt nu al',u);
    if(party.q.filter(x=>x.g===g).length>=3)return this.reply(g,'Je hebt al 3 nummers in de wachtrij. Wacht tot er een gespeeld is.',u);
    party.q.push({uri:u,name:clip(j.name,90),artist:clip(j.artist,90),img:okImg(j.img),by:clip(j.n,24)||'Gast',g,t:Date.now(),r:party.round||0,v:[]});this.order();saveParty();this.pubState();drawParty();this.reply(g,'Aangevraagd!',u)}
   if(j.t==='rv'){const u=String(j.uri||'');if(!this.cands().some(c=>c.uri===u))return;party.rv=party.rv||{};const had=(party.rv[u]||[]).includes(g);if(had)party.rv[u]=party.rv[u].filter(x=>x!==g);else (party.rv[u]=party.rv[u]||[]).push(g);this.order();saveParty();this.pubState();drawParty();return}
@@ -3361,7 +3361,7 @@ const Host={
  winner(){const rv=party.rv||{},cs=this.cands();let best=null,bv=0;for(const c of cs){const v=(rv[c.uri]||[]).length;if(v>bv){bv=v;best=c}}if(!best)best=cs.find(c=>c.src==='req')||null;return best},
  async close(manual,now){const it=S.item;if(!party||!it||this.busy)return false;const w=this.winner();if(!w){if(manual&&!now)toast('Nog geen stemmen of aanvragen');return false}
   this.busy=true;try{const wasJB=S.inJB()&&!!S.sess?.uris;await S.insertNext([w.uri]);const dq=S.dev?.id?'?device_id='+encodeURIComponent(S.dev.id):'';S.api('/me/player/shuffle?state=false'+(dq?'&'+dq.slice(1):''),{method:'PUT'}).catch(()=>{});
-   if(now){let ok=false;if(wasJB&&S.sess?.uris?.includes(w.uri)){try{await S.api('/me/player/play'+dq,{method:'PUT',body:JSON.stringify({context_uri:'spotify:playlist:'+(await S.curPl()),offset:{uri:w.uri}})});ok=true}catch(e){}}if(!ok)await S.api('/me/player/next',{method:'POST'})}const fromQ=party.q.find(x=>x.uri===w.uri);const rv=party.rv||{};
+   if(now){let ok=false;if(wasJB&&S.lastIns!=null){try{await S.api('/me/player/play'+dq,{method:'PUT',body:JSON.stringify({context_uri:'spotify:playlist:'+(await S.curPl()),offset:{position:S.lastIns}})});ok=true}catch(e){}}if(!ok)await S.api('/me/player/next',{method:'POST'})}const fromQ=party.q.find(x=>x.uri===w.uri);const rv=party.rv||{};
    for(const c of this.cands())if(c.src==='dj'&&c.uri!==w.uri&&(rv[c.uri]||[]).length)party.q.push({uri:c.uri,name:c.name,artist:c.artist,img:c.img,by:'DJ',g:'dj',t:Date.now(),r:(party.round||0)+1,v:[]});party.q=party.q.filter(x=>x.uri!==w.uri);party.played.push({uri:w.uri,by:fromQ?fromQ.by:'DJ'});party.played=party.played.slice(-300);
    party.insFor=now?null:it.uri;party.nextUp=now?null:{uri:w.uri,name:w.name,artist:w.artist,by:fromQ?fromQ.by:'stemming'};delete rv[w.uri];party.rv=rv;party.round=(party.round||0)+1;
    const gone=party.q.filter(x=>x.g==='dj'&&party.round-(x.r||0)>=5);if(gone.length){party.q=party.q.filter(x=>!gone.includes(x));for(const x of gone)delete rv[x.uri]}for(const k in rv)if(!party.q.some(x=>x.uri===k))delete rv[k];this.order();party.dj=null;saveParty();this.pubState();drawParty();if(typeof djLoad==='function')setTimeout(()=>djLoad(true),500);
@@ -3496,7 +3496,7 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
   this.drawRes();if(st?.theme)setTheme(st.theme)}};
 
 /* ---- nieuwe versie laden (GitHub Pages cachet tot 10 min) ---- */
-const VER=29;
+const VER=30;
 function reloadFresh(){const u=new URL(location.href);u.searchParams.delete('code');u.searchParams.set('v',Date.now().toString(36));location.replace(u.toString())}
 async function checkVer(manual){try{const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER=(\d+);/);const v=m?+m[1]:0;
  if(v>VER){$('updBar').hidden=false;if(manual)reloadFresh()}else if(manual){if(v===VER)toast('Je hebt al de nieuwste versie (v'+VER+')');else reloadFresh()}}catch(e){if(manual)reloadFresh()}}
