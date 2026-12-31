@@ -316,6 +316,16 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
 .spot2{left:50%;top:50%;width:60vmax;height:60vmax;margin:-30vmax;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 40%,transparent),transparent 60%);opacity:.5;animation:roam 12s ease-in-out infinite alternate}
 @keyframes roam{0%{transform:translate3d(-30vw,-25vh,0)}33%{transform:translate3d(25vw,-10vh,0)}66%{transform:translate3d(-10vw,25vh,0)}100%{transform:translate3d(30vw,20vh,0)}}
 @media(prefers-reduced-motion:reduce){#fx{display:none}}
+.emoBox{position:fixed;inset:0;pointer-events:none;z-index:12;overflow:hidden}
+.emoBox i{position:absolute;bottom:-70px;font-size:44px;font-style:normal;line-height:1;animation:emoUp 3s ease-out forwards;will-change:transform,opacity}
+@keyframes emoUp{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}10%{opacity:1}100%{transform:translate3d(var(--x),-95vh,0) scale(1.25);opacity:0}}
+.wishBox{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;pointer-events:none;width:min(92vw,900px);display:flex;justify-content:center}
+.wish{display:flex;flex-direction:column;gap:2px;padding:14px 22px;border-radius:22px;background:rgba(10,8,25,.88);border:2px solid var(--glow,#ffd36b);box-shadow:0 0 30px color-mix(in srgb,var(--glow,#ffd36b) 45%,transparent);animation:wIn .5s ease-out;max-width:100%}
+.wish b{font:400 clamp(16px,1.8vw,24px) Righteous,Inter,sans-serif;color:var(--glow,#ffd36b)}.wish span{font:700 clamp(20px,3vw,44px)/1.2 Inter,sans-serif;color:#fff;overflow-wrap:anywhere}
+.wish.out{animation:wOut .5s ease-in forwards}
+@keyframes wIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}@keyframes wOut{to{transform:translateY(40px);opacity:0}}
+.emoR{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.emoR button{min-height:64px;font-size:32px;border-radius:16px;padding:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.emoR button.pop{animation:pop .3s ease-out}@keyframes pop{50%{transform:scale(1.25)}}
 .ny{z-index:11}
 .rch{display:flex;gap:8px;flex-wrap:wrap}.rch button{min-height:48px;border-radius:999px;padding:0 16px}.rch button.on{background:var(--glow);border-color:var(--glow);color:#111}.rch button.busy{opacity:.5}
 .rbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;align-items:center;padding:10px 10px 10px 16px;border-radius:16px;background:#1db954;color:#04210f;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -325,7 +335,7 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v23</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
+  <div class="top"><h1>Jukebox <small style="font:500 12px Inter,sans-serif;color:var(--mut)">v24</small></h1><div class="dev"><span class="dot" id="dot"></span><span id="devName">Niet verbonden</span><button class="look ghost" id="lookB" type="button"></button></div></div>
 
   <section id="hero" class="hero" hidden>
     <h2 style="color:#fff">Koppel je Spotify</h2>
@@ -394,7 +404,7 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
     <div class="row" style="margin-top:10px"><button id="mAdd" class="pri">+ Mood toevoegen</button><button id="mReset" class="x">Standaardmoods terug</button></div>
   </details>
 
-  <div class="foot"><span class="mut" id="verT">Versie v23</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
+  <div class="foot"><span class="mut" id="verT">Versie v24</span><button class="x" id="updB" type="button">Nieuwe versie laden &#x21BB;&#xFE0E;</button></div>
   <div class="rbar" id="rBar" hidden><span id="rBarT"></span><button class="x" id="rBarP" aria-label="Pauze of verder">&#x23F8;&#xFE0E;</button><button class="x" id="rBarX" aria-label="Radio uit">&#x2715;</button></div>
   <div class="upd" id="updBar" hidden><span>Er is een nieuwe versie van de jukebox.</span><button class="pri" id="updGo" type="button">Vernieuwen</button></div>
 </div>
@@ -405,6 +415,9 @@ body.feest .amb::after{opacity:.32;filter:blur(50px) saturate(1.5)}
   <p class="gHi" id="gHi"></p><small class="mut" id="gMine" style="margin-top:-8px"></small>
   <form id="gSearch" hidden><input id="gQ" type="search" placeholder="Zoek een nummer: typ artiest of titel" autocomplete="off" enterkeyhint="search"></form>
   <div id="gRes"></div>
+  <div class="fun" id="gFun" hidden><div class="sec" style="margin:6px 0 8px"><h2>Stuur iets naar het scherm</h2></div>
+   <div class="emoR" id="gEmo"></div>
+   <form id="gWishF" class="row" style="margin-top:8px"><input id="gWish" maxlength="90" placeholder="Je wens of berichtje voor iedereen" style="flex:1 1 200px" autocomplete="off" enterkeyhint="send"><button class="pri" type="submit">Stuur</button></form></div>
   <div class="sec" id="gNextH"><h2>Speelt hierna</h2></div>
   <ul class="pq" id="gList"></ul>
   <div class="sec" style="margin:4px 0 0"><h2>Stem voor het volgende nummer</h2><small class="mut" id="gClose"></small></div>
@@ -2923,7 +2936,7 @@ function showDev(){showRelog();const d=S.dev;$('dot').classList.toggle('on',!!(d
 /* ================= diagnose ================= */
 const LOG=[];function logLine(t){LOG.push(new Date().toLocaleTimeString('nl-BE')+' '+t);if(LOG.length>8)LOG.shift()}
 async function diag(){const out=$('diagOut');out.hidden=false;$('diagCp').hidden=false;const L=[];const w=t=>{L.push(t);out.textContent=L.join('\n')};
- w('Versie v23, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
+ w('Versie v24, '+new Date().toLocaleString('nl-BE'));w('Redirect: '+S.redirect);
  try{const me=await S.api('/me');w('Account: '+(me?.display_name||me?.id||'?')+(me?.product?' · '+me.product:''))}catch(e){w('Account: FOUT '+(S.lastErr||e.message))}
  try{const j=await S.api('/me/player/devices');const d=j?.devices||[];w('Toestellen: '+(d.length?d.map(x=>x.name+' ('+x.type+(x.is_active?', actief':'')+(x.is_restricted?', geblokkeerd':'')+')').join('; '):'GEEN'))}catch(e){w('Toestellen: FOUT '+(S.lastErr||e.message))}
  try{const st=await S.api('/me/player');w('Speler: '+(st?(st.is_playing?'speelt ':'gepauzeerd ')+(st.item?.name||'')+' op '+(st.device?.name||'?'):'niets actief (204)'))}catch(e){w('Speler: FOUT '+(S.lastErr||e.message))}
@@ -3307,7 +3320,7 @@ let party=load('jb.party',null);const saveParty=()=>save('jb.party',party);
 const gUrl=()=>location.origin+(location.hostname.endsWith('github.io')?location.pathname.replace(/index\.html$/,''):location.pathname)+'?feest='+party.room;
 const Host={
  start(){if(!party){party={room:rid().slice(0,10),open:true,q:[],played:[],mid:null,theme:defTheme()};saveParty()}setTheme(party.theme||'nieuwjaar');if(!party.sug||party.sugTh!==party.theme)this.loadSug();
-  Net.start([PT(party.room)+'/i'],(t,j)=>this.msg(j),up=>{if(up)this.pubState();drawParty()});clearInterval(this.hb);this.hb=setInterval(()=>this.pubState(),40000);
+  Net.start([PT(party.room)+'/i',PT(party.room)+'/e'],(t,j)=>t.endsWith('/e')?Fun.emo(j):this.msg(j),up=>{if(up)this.pubState();drawParty()});clearInterval(this.hb);this.hb=setInterval(()=>this.pubState(),40000);
   clearInterval(this.mt);this.mt=setInterval(()=>this.midTick(),1000);wake(true);drawParty()},
  stop(){if(!party)return;Net.clear(PT(party.room)+'/s');const n=Net;setTimeout(()=>n.stop(),1200);clearInterval(this.hb);clearInterval(this.mt);party=null;saveParty();wake(false);$('fs').hidden=true;drawParty()},
  nv(u){return (party.rv?.[u]||[]).length},
@@ -3315,6 +3328,8 @@ const Host={
  reply(g,m,uri){Net.pub(PT(party.room)+'/o/'+g,{t:'msg',m,uri:uri||''})},
  msg(j){if(!j||!party)return;const g=clip(j.g,24);if(!g)return;
   if(j.t==='search')return this.search(j,g);
+  if(j.t==='wish'){if(party.msgs===false)return this.reply(g,'Berichtjes staan even uit','');const now=Date.now();this.lw=this.lw||{};if(now-(this.lw[g]||0)<15000)return this.reply(g,'Wacht even voor je een nieuw berichtje stuurt','');
+   const txt=clip(String(j.txt||'').replace(/\s+/g,' ').trim(),90);if(txt.length<1)return;this.lw[g]=now;Fun.wish(clip(j.n,24)||'Gast',txt);return this.reply(g,'Je berichtje staat op het scherm!','')}
   if(j.t==='req'){const u=String(j.uri||'');if(!/^spotify:track:[A-Za-z0-9]{10,40}$/.test(u))return;
    const ex=party.q.find(x=>x.uri===u)||this.cands().find(x=>x.uri===u);if(ex)return this.reply(g,'Staat al in de stemming: tik erop om te stemmen',u);
    if(!party.open)return this.reply(g,'Aanvragen staan even dicht',u);
@@ -3330,7 +3345,7 @@ const Host={
    Net.pub(to,{t:'res',s:j.s,items})}catch(e){Net.pub(to,{t:'res',s:j.s,items:[],err:1})}},
  pubState(){if(!party)return;clearTimeout(this.pt);const now=Date.now();if(now-(this.lastPub||0)<700){this.pt=setTimeout(()=>this.pubState(),700);return}this.lastPub=now;const it=S.item;const by=party.played.find(x=>x.uri===it?.uri)?.by||'';
   Net.pub(PT(party.room)+'/s',{t:'state',v:Date.now(),open:party.open,now:it?{name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', '),img:okImg(it.album?.images?.[1]?.url||it.album?.images?.[0]?.url||''),by}:null,
-   next:party.nextUp||null,theme:party.theme||'nieuwjaar',sug:party.sug||[],round:this.roundOut(),q:party.q.slice(0,30).map(x=>({uri:x.uri,name:x.name,artist:x.artist,img:x.img,by:x.by,g:x.g}))},true)},
+   next:party.nextUp||null,msgs:party.msgs!==false,theme:party.theme||'nieuwjaar',sug:party.sug||[],round:this.roundOut(),q:party.q.slice(0,30).map(x=>({uri:x.uri,name:x.name,artist:x.artist,img:x.img,by:x.by,g:x.g}))},true)},
  async loadSug(){if(!party)return;const th=party.theme||'nieuwjaar';try{const rs=await Promise.all(THEMES[th].q.map(q=>S.api('/search?type=track&limit=10&q='+encodeURIComponent(q)).catch(()=>null)));
    const seen=new Set(),out=[];for(const t of rs.flatMap(r=>r?.tracks?.items||[]))if(t&&!isJunk(t)&&!isKids(t)&&!seen.has(t.uri)){seen.add(t.uri);out.push({uri:t.uri,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),img:okImg(t.album?.images?.[2]?.url||t.album?.images?.[1]?.url||'')})}
    for(let i=out.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[out[i],out[k]]=[out[k],out[i]]}if(!party)return;party.sug=out.slice(0,10);party.sugTh=th;saveParty();this.pubState()}catch(e){}},
@@ -3402,7 +3417,7 @@ function drawParty(){const b=$('partyBox');if(!b)return;document.body.classList.
  if(!party){b.innerHTML=`<div class="pty off"><span><b>Feestmodus</b><small>Gasten scannen een QR-code en kiezen of stemmen mee op hun eigen gsm, zonder Spotify.</small></span><button class="pri" id="pStart">Start feest</button></div>`;$('pStart').onclick=()=>Host.start();return}
  const up=Net.up();
  b.innerHTML=`<div class="pty"><div class="ptyH"><span><b>Feestmodus aan</b><small>${up?'Gasten kunnen meedoen':'Verbinden met het gastenkanaal…'}</small></span><button class="pri" id="pFs">Feestscherm</button></div>
- <div class="ptyQ"><div class="qr">${qrSvg(gUrl())}</div><div><p class="mut" style="margin:0 0 6px">Laat gasten deze code scannen, of stuur de link:</p><code>${esc(gUrl())}</code><div class="row" style="margin-top:8px"><button class="x" id="pCopy">Kopieer link</button><button class="x" id="pOpen">${party.open?'Aanvragen sluiten':'Aanvragen openen'}</button></div></div></div>
+ <div class="ptyQ"><div class="qr">${qrSvg(gUrl())}</div><div><p class="mut" style="margin:0 0 6px">Laat gasten deze code scannen, of stuur de link:</p><code>${esc(gUrl())}</code><div class="row" style="margin-top:8px"><button class="x" id="pCopy">Kopieer link</button><button class="x" id="pOpen">${party.open?'Aanvragen sluiten':'Aanvragen openen'}</button><button class="x" id="pMsg">${party.msgs===false?'Berichtjes aanzetten':'Berichtjes uitzetten'}</button></div></div></div>
  ${party.nextUp?`<p class="mut" style="margin:10px 0 0">Hierna: <b style="color:var(--ink)">${esc(party.nextUp.name)}</b> (door ${esc(party.nextUp.by)})</p>`:''}
  <h3 class="pH">Stem voor het volgende nummer <small class="mut" id="pClose"></small></h3>${roundHtml(Host.roundOut())}<div class="row" style="margin-top:8px"><button class="x" id="pNow">Stemming nu afsluiten: winnaar komt hierna</button></div>
  <h3 class="pH">Wachtrij van de gasten</h3><ul class="pq">${partyQ()}</ul>
@@ -3416,6 +3431,7 @@ function drawParty(){const b=$('partyBox');if(!b)return;document.body.classList.
  $('pNow').onclick=()=>Host.close(true);
  b.querySelector('.thC').onclick=e=>{const x=e.target.closest('[data-th]');if(!x)return;party.theme=x.dataset.th;saveParty();setTheme(party.theme);Host.loadSug();Host.pubState();drawParty();toast('Thema: '+THEMES[party.theme].n)};
  $('pOpen').onclick=()=>{party.open=!party.open;saveParty();Host.pubState();drawParty()};
+ $('pMsg').onclick=()=>{party.msgs=party.msgs===false;saveParty();Host.pubState();drawParty();toast(party.msgs?'Berichtjes aan':'Berichtjes uit')};
  $('pStop').onclick=e=>{if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Zeker? Tik nog eens om te stoppen';return}Host.stop();toast('Feest gestopt')};
  b.querySelector('.pq').onclick=e=>{const x=e.target.closest('[data-del]');if(!x)return;const del=party.q.splice(+x.dataset.del,1)[0];if(del&&party.rv)delete party.rv[del.uri];saveParty();Host.pubState();drawParty()};
  if($('pMidF'))$('pMidF').onsubmit=async e=>{e.preventDefault();const q=$('pMidQ').value.trim();if(!q)return;try{const r=await S.api('/search?type=track&limit=6&q='+encodeURIComponent(q));const it=(r?.tracks?.items||[]).filter(Boolean);
@@ -3432,7 +3448,7 @@ function drawFs(){if(!party){$('fs').hidden=true;return}const it=S.item;const by
 /* ---- gastpagina ---- */
 const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[],s:0,res:null,
  start(room){save('jb.gid',this.id);this.room=room;document.body.classList.add('guest','feest');confetti(true);$('guest').hidden=false;
-  Net.start([PT(room)+'/s',PT(room)+'/o/'+this.id],(t,j)=>this.msg(t,j),()=>this.draw());
+  Net.start([PT(room)+'/s',PT(room)+'/o/'+this.id,PT(room)+'/e'],(t,j)=>t.endsWith('/e')?(j?.g!==this.id&&Fun.emo(j)):this.msg(t,j),()=>this.draw());
   setInterval(()=>this.retry(),4000);setInterval(()=>this.draw(),1000*15);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)Net.kick()});
   $('gNameF').onsubmit=e=>{e.preventDefault();const n=$('gName').value.trim().slice(0,24);if(!n)return;this.name=n;save('jb.gname',n);this.draw()};
@@ -3443,6 +3459,10 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
   $('gRes').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;const list=this.res?.items||(!this.res?this.st?.sug:null)||[];const t=list[+b.dataset.r];if(!t)return;this.req(t);b.disabled=true;b.classList.add('done')};
   $('gRound').onclick=e=>{const b=e.target.closest('[data-rv]');if(!b||!this.st?.round)return;const c=this.st.round.c[+b.dataset.rv];if(!c)return;Net.pub(PT(room)+'/i',{t:'rv',g:this.id,uri:c.uri});const had=c.v.includes(this.id);for(const x of this.st.round.c)x.v=x.v.filter(v=>v!==this.id);if(!had)c.v.push(this.id);this.draw();if(!had)toast('Gestemd op '+c.name)};
   setInterval(()=>this.tickT(),1000);
+  $('gEmo').innerHTML=EMO.map(e=>`<button type="button" data-e="${e}" aria-label="${e}">${e}</button>`).join('');
+  let le=0;$('gEmo').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const now=Date.now();if(now-le<700)return;le=now;Net.pub(PT(room)+'/e',{t:'emo',e:b.dataset.e,g:this.id});Fun.emo({e:b.dataset.e},true);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')};
+  $('gWishF').onsubmit=e=>{e.preventDefault();const txt=$('gWish').value.trim();if(!txt)return;if(!this.name){toast('Vul eerst je naam in');return}if(Date.now()-(this.lw||0)<15000){toast('Wacht even voor je een nieuw berichtje stuurt');return}
+   if(!Net.pub(PT(room)+'/i',{t:'wish',g:this.id,n:this.name,txt}))return toast('Nog geen verbinding');this.lw=Date.now();$('gWish').value='';$('gWish').blur();toast('Verstuurd!')};
   $('gList').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!this.st?.q)return;const x=this.st.q[+b.dataset.v];if(!x)return;
    Net.pub(PT(room)+'/i',{t:'vote',g:this.id,uri:x.uri});const k=x.v.indexOf(this.id);if(k>=0){if(x.g!==this.id)x.v.splice(k,1)}else x.v.push(this.id);this.draw()};
   this.draw()},
@@ -3459,6 +3479,7 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
   $('gRes').innerHTML=!r?(sug.length&&this.name&&!this.st?.ended?'<p class="gK">Snelle keuzes: tik om aan te vragen</p>'+sug.map((t,i)=>row(t,(this.st.sug||[]).indexOf(t))).join(''):''):r.busy?'<p class="mut">Zoeken…</p>':r.err?`<p class="mut">${esc(r.err)}</p>`:!r.items.length?'<p class="mut">Niets gevonden. Probeer artiest + titel.</p>':r.items.map(row).join('')},
  draw(){const st=this.st,ok=Net.up()&&this.fresh();
   $('gStat').textContent=st?.ended?'Het feest is gestopt. Bedankt!':ok?(st.open?'Verbonden met de jukebox':'Aanvragen staan even dicht, stemmen kan wel'):'Verbinden met de jukebox…';$('gStat').className='gStat'+(ok?' on':'');
+  $('gFun').hidden=!this.name||!!st?.ended||!st;$('gWishF').hidden=st?.msgs===false;
   $('gNameF').hidden=!!this.name;$('gHi').textContent=this.name?'Hoi '+this.name+'!':'';$('gSearch').hidden=!this.name||st?.ended;
   const n=st?.now;$('gNow').innerHTML=n?`${n.img?`<img src="${esc(n.img)}" alt="">`:''}<span><small>Nu speelt</small><b>${esc(n.name)}</b><small>${esc(n.artist)}${n.by?' · gevraagd door '+esc(n.by):''}</small></span>`:'<span class="mut">Nog niets aan het spelen</span>';
   $('gRound').innerHTML=st&&!st.ended?roundHtml(st.round,this.id):'';this.tickT();
@@ -3470,7 +3491,7 @@ const Gst={id:load('jb.gid',null)||rid(),name:load('jb.gname',''),st:null,pend:[
   this.drawRes();if(st?.theme)setTheme(st.theme)}};
 
 /* ---- nieuwe versie laden (GitHub Pages cachet tot 10 min) ---- */
-const VER=23;
+const VER=24;
 function reloadFresh(){const u=new URL(location.href);u.searchParams.delete('code');u.searchParams.set('v',Date.now().toString(36));location.replace(u.toString())}
 async function checkVer(manual){try{const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER=(\d+);/);const v=m?+m[1]:0;
  if(v>VER){$('updBar').hidden=false;if(manual)reloadFresh()}else if(manual){if(v===VER)toast('Je hebt al de nieuwste versie (v'+VER+')');else reloadFresh()}}catch(e){if(manual)reloadFresh()}}
@@ -3505,6 +3526,17 @@ let rList=[];$('rF').onsubmit=async e=>{e.preventDefault();const q=$('rQ').value
  try{rList=(await Radio.find(q)).slice(0,10);$('rRes').innerHTML=rList.length?rList.map((r,i)=>`<button class="gR" data-ri="${i}">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:'<i></i>'}<span><b>${esc(r.name)}</b><small>${esc([r.cc,r.tags].filter(Boolean).join(' · '))}</small></span><em>&#x25B6;&#xFE0E;</em></button>`).join(''):'<p class="mut">Geen zender gevonden</p>'}catch(er){$('rRes').innerHTML='<p class="mut">'+esc(er.message)+'</p>'}};
 $('rRes').onclick=e=>{const b=e.target.closest('[data-ri]');if(!b)return;Radio.pi=null;Radio.play(rList[+b.dataset.ri])};
 $('rBarP').onclick=()=>Radio.toggle();$('rBarX').onclick=()=>{Radio.stop();toast('Radio uit')};
+/* ================= berichtjes en emoji-regen ================= */
+const EMO=['🎉','❤️','🥂','🔥','😂','👏','🎆','💃'];
+const Fun={n:0,q:[],showing:false,
+ box(id,cls){let b=$(id);if(!b){b=document.createElement('div');b.id=id;b.className=cls;b.setAttribute('aria-hidden','true');document.body.appendChild(b)}return b},
+ emo(j,own){if(!j||!EMO.includes(j.e))return;if(this.n>=24||document.hidden)return;this.n++;const b=this.box('emoBox','emoBox');const i=document.createElement('i');i.textContent=j.e;
+  i.style.left=(5+Math.random()*88).toFixed(1)+'%';i.style.setProperty('--x',Math.round(Math.random()*120-60)+'px');i.style.animationDuration=(2.6+Math.random()*1.4).toFixed(2)+'s';if(own)i.style.fontSize='60px';
+  i.addEventListener('animationend',()=>{i.remove();this.n--});b.appendChild(i)},
+ wish(name,txt){this.q.push({name,txt});if(this.q.length>12)this.q.shift();this.next()},
+ next(){if(this.showing||!this.q.length)return;this.showing=true;const m=this.q.shift();const b=this.box('wishBox','wishBox');
+  b.innerHTML=`<div class="wish"><b>${esc(m.name)}</b><span>${esc(m.txt)}</span></div>`;const dur=Math.min(11000,5000+m.txt.length*70);
+  setTimeout(()=>{const w=b.firstChild;if(w)w.classList.add('out');setTimeout(()=>{b.innerHTML='';this.showing=false;this.next()},500)},dur)}};
 window.JB={S,Host,Net,gUrl:()=>gUrl(),get party(){return party},get log(){return window.LOG}};
 const FEEST=(new URLSearchParams(location.search).get('feest')||'').replace(/[^a-z0-9]/gi,'').slice(0,16);
 if(FEEST){Gst.start(FEEST)}else{
